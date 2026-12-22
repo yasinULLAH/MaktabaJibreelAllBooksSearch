@@ -722,7 +722,7 @@ fatawa-and-fiqh/
 **Runtime flow | رن ٹائم بہاؤ**
 
 1. `DOMContentLoaded` → apply theme/typography → load bookmarks & history → build dictionaries → bind events → load data.
-2. Data path: `localStorage.maktab_db === "3"` → `localforage.getItem("QuranData")`; otherwise XHR `data.AM` with progress; on error offer retry/file.
+2. Data path: selected `.AM` sources (default `dataRef.AM`, hosted as release chunks on GitHub Pages) are fetched sequentially; combined text cached under `QuranData` in an app-scoped IndexedDB instance, with `localStorage.maktab_db="3"` and `localStorage.maktab_loaded_sources` recording the selected set.
 3. `buildCorpusIndex` splits records, parses each line, indexes asynchronously in batches of 35,000 (or synchronously when a `?q=` search must run immediately), then finalizes the book index and counters.
 4. Search → compile spec → scan corpus → store matches → sort/render/filter/export.
 5. Q&A/Unicode dataset loads in the background and merges into the corpus (togglable).
