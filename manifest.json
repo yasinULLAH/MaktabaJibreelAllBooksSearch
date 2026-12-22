@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "Maktabatullah - Fatawa & Fiqh Search Engine",
+  "name": "Maktabatullah - All Books Search",
   "short_name": "Maktabatullah",
-  "description": "Offline-first Fatawa, Fiqh, and Islamic Books Search Engine with Regex, Urdu Synonyms, Voice Search & Shariah Calculators",
+  "description": "Offline-first search for Fatawa, Fiqh and classical Islamic books with multiple data sources and Google Drive page images",
   "lang": "ur",
   "dir": "rtl",
   "start_url": "./index.html",

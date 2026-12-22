@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" id="themeColorMeta" content="#065f38">
-<title>فتاویٰ و فقہ سرچ انجن | Maktabatullah Fatawa &amp; Fiqh</title>
-<meta name="Description" content="Maktabatullah Fatawa and Fiqh advance search engine with regular expressions and Urdu synonyms">
+<title>مکتبة الله — تمام کتب و فتاویٰ تلاش | Maktabatullah All Books Search</title>
+<meta name="Description" content="Offline-first search engine for Fatawa, Fiqh and classical Islamic books with multiple .AM data sources, Google Drive page images, Urdu synonyms and bookmarks">
 <meta name="Keywords" content="Maktabatullah,Fatawa and fiqh search,maktaba jibreel,fatwa search,fatawa">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -4597,10 +4597,15 @@ html[data-theme="dark"] {
   var DATA_SOURCES = [
     { file: "data.AM", label: "data.AM — فتاویٰ و فقہ (اصلی)" },
     { file: "dataRef.AM", label: "dataRef.AM — تمام کتب و صفحات (جامع)", chunks: [
-      "dataRef.AM.part1", "dataRef.AM.part2", "dataRef.AM.part3", "dataRef.AM.part4"
+      { url: "dataRef.AM.part1", size: 41943040 },
+      { url: "dataRef.AM.part2", size: 41942992 },
+      { url: "dataRef.AM.part3", size: 41942845 },
+      { url: "dataRef.AM.part4", size: 24615199 }
     ] },
     { file: "All.AM", label: "All.AM — تمام (پرانا)", chunks: [
-      "All.AM.part1", "All.AM.part2", "All.AM.part3"
+      { url: "All.AM.part1", size: 41942981 },
+      { url: "All.AM.part2", size: 41943021 },
+      { url: "All.AM.part3", size: 29073515 }
     ] },
     { file: "Aslah.AM", label: "Aslah.AM — اصلاح" },
     { file: "aqaid.AM", label: "aqaid.AM — عقائد" },
@@ -10235,11 +10240,13 @@ html[data-theme="dark"] {
     valid.forEach(function (file) {
       var srcObj = DATA_SOURCES.filter(function (s) { return s.file === file; })[0] || {};
       if (Array.isArray(srcObj.chunks) && srcObj.chunks.length) {
-        srcObj.chunks.forEach(function (url, i) {
-          jobs.push({ file: file, url: url, part: i + 1, totalParts: srcObj.chunks.length });
+        srcObj.chunks.forEach(function (chunk, i) {
+          var chunkUrl = (typeof chunk === "string") ? chunk : (chunk && chunk.url);
+          var chunkSize = (typeof chunk === "string") ? 0 : (chunk && chunk.size ? chunk.size : 0);
+          jobs.push({ file: file, url: chunkUrl, part: i + 1, totalParts: srcObj.chunks.length, total: chunkSize });
         });
       } else {
-        jobs.push({ file: file, url: srcObj.url || file, part: 1, totalParts: 1 });
+        jobs.push({ file: file, url: srcObj.url || file, part: 1, totalParts: 1, total: 0 });
       }
     });
     if (!jobs.length) jobs = [{ file: "data.AM", url: "data.AM", part: 1, totalParts: 1 }];
@@ -10270,8 +10277,9 @@ html[data-theme="dark"] {
       var fileUrl = job.url;
       lastLoaded = 0;
       lastTotal = 0;
+      var jobTotalHint = job.total || 0;
       var basePct = Math.round((idx / jobs.length) * 100);
-      updateLoadProgress(basePct, completedBytes, completedTotal > 0 ? completedTotal : 0);
+      updateLoadProgress(basePct, completedBytes, (completedTotal > 0 || jobTotalHint > 0) ? (completedTotal + jobTotalHint) : 0);
       var loadTitleEl = document.getElementById("loadTitle");
       if (loadTitleEl) loadTitleEl.textContent = file + (job.totalParts > 1 ? (" (part " + job.part + "/" + job.totalParts + ")") : "") + " لوڈ ہو رہا ہے (" + (idx + 1) + "/" + jobs.length + ")";
       var xhr = new window.XMLHttpRequest();
@@ -10279,7 +10287,7 @@ html[data-theme="dark"] {
       if (xhr.overrideMimeType) xhr.overrideMimeType("text/plain; charset=utf-8");
       xhr.addEventListener("progress", function (evt) {
         lastLoaded = evt.loaded || 0;
-        lastTotal = (evt.lengthComputable && evt.total > 0) ? evt.total : 0;
+        lastTotal = (evt.lengthComputable && evt.total > 0) ? evt.total : (job.total || 0);
         var filePct = lastTotal > 0 ? (lastLoaded / lastTotal) : 0;
         var overall = Math.round(((idx + filePct) / jobs.length) * 100);
         updateLoadProgress(Math.min(99, overall), completedBytes + lastLoaded, completedTotal + (lastTotal > 0 ? lastTotal : 0));
@@ -10292,8 +10300,10 @@ html[data-theme="dark"] {
             if (combined && combined.charAt(combined.length - 1) !== "\n") combined += "\n";
             combined += data;
           }
-          completedBytes += (lastTotal > 0 ? lastTotal : lastLoaded);
+          var doneBytes = (lastTotal > 0 ? lastTotal : lastLoaded);
+          completedBytes += doneBytes;
           if (lastTotal > 0) completedTotal += lastTotal;
+          else if (job.total > 0) completedTotal += job.total;
           idx++;
           loadNext();
         } else {
