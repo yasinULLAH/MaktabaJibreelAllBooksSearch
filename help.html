@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رہنمائی و علامات | Maktabatullah Fatawa &amp; Fiqh</title>
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  :root {
+    --bg: #edf2ef;
+    --surface: #ffffff;
+    --surface-subtle: #f4f7f5;
+    --text: #0b1911;
+    --text-secondary: #1f3327;
+    --muted: #465c4f;
+    --primary: #065f38;
+    --primary-hover: #04472a;
+    --primary-soft: #dcfce7;
+    --primary-border: #86efac;
+    --border: #cbd6cf;
+  }
+  html[data-theme="sepia"] {
+    --bg: #e9dec8;
+    --surface: #fdf9f0;
+    --surface-subtle: #f3ead7;
+    --text: #1c1208;
+    --text-secondary: #382614;
+    --muted: #5a422b;
+    --primary: #7c3f0d;
+    --primary-hover: #5c2d07;
+    --primary-soft: #f5e3c6;
+    --primary-border: #d9b882;
+    --border: #d2c1a0;
+  }
+  html[data-theme="dark"] {
+    --bg: #080d0a;
+    --surface: #111915;
+    --surface-subtle: #18231d;
+    --text: #f3f7f4;
+    --text-secondary: #d4e0d8;
+    --muted: #9eb3a6;
+    --primary: #047857;
+    --primary-hover: #065f46;
+    --primary-soft: rgba(52, 211, 153, 0.14);
+    --primary-border: rgba(52, 211, 153, 0.45);
+    --border: #27372e;
+  }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 640px) {
+    body { padding: 10px 8px; }
+    .container { padding: 14px; border-radius: 14px; }
+    table { font-size: 0.92rem; }
+    th, td { padding: 8px; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", system-ui, -apple-system, sans-serif;
+    line-height: 1.75;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--text);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 7px;
+    background: var(--primary);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.94rem;
+    font-weight: 600;
+    border: 1px solid var(--primary);
+  }
+  .btn:hover { background: var(--primary-hover); }
+  .btn.secondary {
+    background: var(--surface-subtle);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 1.02rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: right;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-weight: 700;
+  }
+  tr:nth-child(even) td { background: var(--surface-subtle); }
+  .op-badge {
+    display: inline-block;
+    min-width: 38px;
+    text-align: center;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+    font-weight: 700;
+    font-size: 1.15rem;
+    direction: ltr;
+  }
+  .try-link {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 5px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    border: 1px solid var(--primary-border);
+  }
+  .try-link:hover {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .tips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .tip-card {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .tip-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.05rem;
+    color: var(--primary);
+  }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    direction: ltr;
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>فتاویٰ و فقہ سرچ انجن — علامات و رہنمائی</h1>
+      <div style="color:var(--muted);font-size:0.88rem;font-family:system-ui,sans-serif;" dir="ltr">Maktabatullah Fatawa &amp; Fiqh Search Operators &amp; Shortcuts</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="index.html">واپس سرچ انجن</a>
+      <a class="btn secondary" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=PLo3sP1OMxs0gpMhm7PHuhZvWV38xV3XwH">YouTube ٹیوٹوریل</a>
+    </div>
+  </div>
+
+  <div class="table-wrap"><table>
+    <thead>
+      <tr>
+        <th width="10%">علامت</th>
+        <th width="30%">مطلب</th>
+        <th width="60%">مثالیں</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="op-badge">۔</span></td>
+        <td>صفر یا زیادہ حروف (<code>.{0,}</code>)</td>
+        <td><code>فر۔ض</code> سے فرض، فریضہ، فرائض، مفروضہ تلاش ہوں گے۔ <code>س1۔3ر</code> میں 1 تا 3 حروف کا فاصلہ۔ <a class="try-link" href="index.html?q=%D9%81%D8%B1%DB%94%D8%B6">آزمائیں: فر۔ض</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">،</span></td>
+        <td>کم از کم ایک یا زیادہ حروف (<code>.+</code>)</td>
+        <td><code>فر،ض</code> سے فریضہ، فرائض تلاش ہوں گے لیکن صرف فرض نہیں۔ <a class="try-link" href="index.html?q=%D9%81%D8%B1%D8%8C%D8%B6">آزمائیں: فر،ض</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">'</span></td>
+        <td>ایک حرف یا کوئی نہیں (<code>.?</code>)</td>
+        <td><code>انک'ر</code> سے انکار، انکیر، انکر تلاش ہوں گے۔ <a class="try-link" href="index.html?q=%D8%A7%D9%86%DA%A9%27%D8%B1">آزمائیں: انک'ر</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">؎ / ْ</span></td>
+        <td>بالکل ایک حرف (<code>.</code>)</td>
+        <td><code>زک؎ۃ</code> سے زکوۃ، زکاۃ تلاش ہوں گے۔ <a class="try-link" href="index.html?q=%D8%B2%DA%A9%D8%8E%DB%83">آزمائیں: زک؎ۃ</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">؟</span></td>
+        <td>0 تا 2 حروف (<code>.{0,2}</code>)</td>
+        <td>معمولی املائی فرق کے لیے، جیسے <code>مس؟لہ</code>۔ <a class="try-link" href="index.html?q=%D9%85%D8%B3%DB%9F%D9%84%DB%81">آزمائیں: مس؟لہ</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">؛</span></td>
+        <td>پچھلا لفظ اختیاری</td>
+        <td><code>نماز فجر؛ وقت</code> سے "نماز فجر وقت" اور "نماز وقت" دونوں ملیں گے۔ <a class="try-link" href="index.html?q=%D9%86%D9%85%D8%A7%D8%B2%20%D9%81%D8%AC%D8%B1%D8%9B%20%D9%88%D9%82%D8%AA">آزمائیں</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">ٓ</span></td>
+        <td>ہر حرف کے درمیان <code>.?</code></td>
+        <td><code>انکرٓ</code> خودکار طور پر <code>ا.?ن.?ک.?ر</code> بن جاتا ہے۔ <a class="try-link" href="index.html?q=%D8%A7%D9%86%DA%A9%D8%B1%D9%93">آزمائیں: انکرٓ</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">x:y</span></td>
+        <td>دونوں حروف میں سے کوئی ایک (<code>[xy]</code>)</td>
+        <td><code>زکو:اۃ</code> سے زکوۃ اور زکاۃ دونوں تلاش ہوں گے۔ <a class="try-link" href="index.html?q=%D8%B2%DA%A9%D9%88%3A%D8%A7%DB%83">آزمائیں: زکو:اۃ</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">/</span></td>
+        <td>الفاظ کے درمیان "یا" (OR)</td>
+        <td><code>موبائل/فون نماز</code> سے موبائل نماز یا فون نماز تلاش ہوں گے۔ <a class="try-link" href="index.html?q=%D9%85%D9%88%D8%A8%D8%A7%D8%A6%D9%84/%D9%81%D9%88%D9%86%20%D9%86%D9%85%D8%A7%D8%B2">آزمائیں</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">&amp;</span></td>
+        <td>جملوں کے درمیان "یا" (OR)</td>
+        <td><code>نماز فضیلت&amp;نماز فضائل</code> دونوں صورتیں تلاش کرے گا۔ <a class="try-link" href="index.html?q=%D9%86%D9%85%D8%A7%D8%B2%20%D9%81%D8%B6%DB%8C%D9%84%D8%AA%26%D9%86%D9%85%D8%A7%D8%B2%20%D9%81%D8%B6%D8%A7%D8%A6%D9%84">آزمائیں</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">-</span></td>
+        <td>الفاظ خارج کریں (NOT)</td>
+        <td><code>نماز -جمعہ</code> سے نماز کے وہ مسائل ملیں گے جن میں جمعہ شامل نہ ہو۔ <a class="try-link" href="index.html?q=%D9%86%D9%85%D8%A7%D8%B2%20-%D8%AC%D9%85%D8%B9%DB%81">آزمائیں</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">"..."</span></td>
+        <td>مکمل جملہ / متصل عبارت</td>
+        <td><code>"نماز فجر"</code> سے بالکل متصل "نماز فجر" تلاش ہوگا۔ <a class="try-link" href="index.html?q=%22%D9%86%D9%85%D8%A7%D8%B2%20%D9%81%D8%AC%D8%B1%22">آزمائیں</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">( )</span></td>
+        <td>گروپ بندی</td>
+        <td><code>(نماز فجر) &amp; (روزہ رمضان)</code> سے متعدد شرائط کو گروپ کریں۔</td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">٪ / %</span></td>
+        <td>مکمل لفظ کی قید</td>
+        <td><code>حق٪</code> صرف مکمل لفظ "حق" تلاش کرے گا۔ <a class="try-link" href="index.html?q=%D8%AD%D9%82%D9%AA">آزمائیں: حق٪</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">٭</span></td>
+        <td>عبارت کی ابتدا (<code>^</code>)</td>
+        <td><code>٭زکوۃ</code> صرف "زکوۃ" سے شروع ہونے والے عنوانات دکھائے گا۔ <a class="try-link" href="index.html?q=%D9%AD%D8%B2%DA%A9%D9%88%DB%83">آزمائیں</a></td>
+      </tr>
+      <tr>
+        <td><span class="op-badge">!</span></td>
+        <td>انگریزی / PDF نام تلاش</td>
+        <td><code>!QAMOOS</code> یا <code>!DNA</code> لکھنے سے براہِ راست انگریزی سرچ آن ہو جاتی ہے۔ <a class="try-link" href="index.html?q=!QAMOOS">آزمائیں: !QAMOOS</a></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <div class="tips">
+    <div class="tip-card">
+      <h3>تلاش کے آپشنز</h3>
+      <ul>
+        <li><strong>مترادفات:</strong> ہم معنی فقہی الفاظ خودکار شامل کرتا ہے۔</li>
+        <li><strong>انگریزی سرچ:</strong> بند ہونے پر انگریزی الفاظ کا اردو ترجمہ، آن ہونے پر براہِ راست انگریزی و PDF نام تلاش۔</li>
+        <li><strong>اعراب نظرانداز:</strong> زبر، زیر، پیش اور آ/ا، ی/ی، ہ/ۃ کا فرق ختم کرتا ہے۔</li>
+        <li><strong>ترتیب نظرانداز:</strong> الفاظ کی ترتیب کے بغیر تلاش۔</li>
+        <li><strong>حرف بہ حرف:</strong> تمام علامات، مترادفات اور ترجمہ نظرانداز کر کے بالکل اصل تحریر تلاش کرتا ہے۔</li>
+        <li><strong>فوری تلاش:</strong> ٹائپ کرتے ہی بغیر Enter دبائے نتائج دکھاتا ہے۔</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <h3>کی بورڈ شارٹ کٹس</h3>
+      <ul>
+        <li><code>/</code> یا <code>Ctrl + K</code> : سرچ باکس</li>
+        <li><code>Alt + F</code> : نتائج فلٹر باکس</li>
+        <li><code>Alt + L</code> : کتب ڈائریکٹری (620 کتب)</li>
+        <li><code>Alt + B</code> : بک مارکس و نوٹس</li>
+        <li><code>Alt + T</code> : فقہی لغت و اوزان</li>
+        <li><code>Esc</code> : پینل بند کریں</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <h3>سمارٹ تلاش و تجاویز</h3>
+      <ul>
+        <li><strong>مترادفات اور صرفی شکلیں:</strong> جڑے ہوئے مترادف گروہ خودکار مل جاتے ہیں؛ <code>روزوں</code> سے <code>روزہ</code>، <code>صوم</code>، <code>صیام</code> اور <code>بالفرض</code> جیسی شکلیں بھی سمجھی جاتی ہیں۔</li>
+        <li><strong>رومن اردو و انگریزی:</strong> <code>namaz</code>، <code>wdu</code>، <code>fajar ki namaz</code>، <code>zakat on gold</code> جیسے سوالات اردو میں بدل کر تلاش ہوتے ہیں؛ <code>qurbanii</code>، <code>namz</code> جیسی معمولی غلطیاں خودکار درست ہوتی ہیں۔</li>
+        <li><strong>کیا آپ یہ چاہتے تھے؟:</strong> جب نتائج 8 یا اس سے کم ہوں تو "یہ تلاش بھی آزمائیں" تجاویز دکھائی جاتی ہیں؛ کلک کرنے سے عبارت، ترتیب اور ٹوگل خودکار لاگو ہو جاتے ہیں۔</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var fontFamilies = {
+    jameel: "\"Jameel Noori Nastaleeq\", \"Noto Nastaliq Urdu\", system-ui, sans-serif",
+    noto: "\"Noto Nastaliq Urdu\", \"Traditional Arabic\", system-ui, sans-serif",
+    calibri: "Calibri, \"Segoe UI\", Tahoma, sans-serif",
+    system: "system-ui, -apple-system, \"Segoe UI\", Tahoma, sans-serif"
+  };
+  var savedFont = localStorage.getItem("maktab_font_family");
+  if (savedFont && fontFamilies[savedFont]) {
+    document.body.style.fontFamily = fontFamilies[savedFont];
+  }
+})();
+</script>
+<script>
+(function () {
+  var savedTheme = localStorage.getItem("maktab_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  var fontFamilies = {
+    jameel: '"Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", system-ui, sans-serif',
+    noto: '"Noto Nastaliq Urdu", "Traditional Arabic", system-ui, sans-serif',
+    calibri: 'Calibri, "Segoe UI", Tahoma, sans-serif',
+    system: 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif'
+  };
+  var savedFont = localStorage.getItem("maktab_font_family");
+  if (savedFont && fontFamilies[savedFont]) {
+    document.body.style.fontFamily = fontFamilies[savedFont];
+  }
+})();
+</script>
+</body>
+</html>

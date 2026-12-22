@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maktabatullah Video Player</title>
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  :root {
+    --bg: #111814;
+    --card: #1a241e;
+    --border: #2d3e33;
+    --text: #eef4ef;
+    --accent: #7ee2a8;
+    --btn-bg: #23342a;
+    --btn-border: #355040;
+    --primary: #0f6b3a;
+    --primary-border: #169753;
+    --status-bg: #222e27;
+    --input-bg: #0f1511;
+  }
+  html[data-theme="light"] {
+    --bg: #edf2ef;
+    --card: #ffffff;
+    --border: #cbd6cf;
+    --text: #0b1911;
+    --accent: #065f38;
+    --btn-bg: #f4f7f5;
+    --btn-border: #cbd6cf;
+    --primary: #065f38;
+    --primary-border: #04472a;
+    --status-bg: #f4f7f5;
+    --input-bg: #ffffff;
+  }
+  html[data-theme="sepia"] {
+    --bg: #e9dec8;
+    --card: #fdf9f0;
+    --border: #d2c1a0;
+    --text: #1c1208;
+    --accent: #7c3f0d;
+    --btn-bg: #f3ead7;
+    --btn-border: #d2c1a0;
+    --primary: #7c3f0d;
+    --primary-border: #5c2d07;
+    --status-bg: #f3ead7;
+    --input-bg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", system-ui, sans-serif;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  h2 {
+    margin: 0 0 12px 0;
+    color: var(--accent);
+    font-size: 1.4rem;
+  }
+  .stage {
+    position: relative;
+    width: 100%;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  video {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    background: #000;
+  }
+  iframe.yt-frame {
+    display: none;
+    width: 100%;
+    height: min(70vh, 520px);
+    border: none;
+    background: #000;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .speeds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button, a.btn, label.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.94rem;
+  }
+  button.active, button:hover, a.btn:hover, label.btn:hover {
+    background: var(--primary);
+    border-color: var(--primary-border);
+    color: #fff;
+  }
+  .status {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--status-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: none;
+  }
+  .path-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  input[type="text"] {
+    flex: 1;
+    min-width: 220px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--btn-border);
+    background: var(--input-bg);
+    color: var(--text);
+    direction: ltr;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2 id="vidTitle">ویڈیو پلیئر</h2>
+  <div class="stage">
+    <video id="player" controls autoplay></video>
+    <iframe id="ytFrame" class="yt-frame" allowfullscreen allow="autoplay; encrypted-media" title="YouTube Player"></iframe>
+  </div>
+  <div class="controls">
+    <div class="speeds">
+      <span>رفتار:</span>
+      <button type="button" class="active" data-rate="1">1x</button>
+      <button type="button" data-rate="1.25">1.25x</button>
+      <button type="button" data-rate="1.5">1.5x</button>
+      <button type="button" data-rate="1.8">1.8x</button>
+      <button type="button" data-rate="2">2x</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="ytEmbedBtn" style="display:none;">ایپ میں چلائیں (YouTube)</button>
+      <a id="ytBtn" class="btn" href="#" target="_blank" rel="noopener" style="display:none;">YouTube پر دیکھیں</a>
+      <label class="btn">
+        ویڈیو فائل منتخب کریں
+        <input type="file" id="localVidFileInput" accept="video/*" style="display:none;">
+      </label>
+      <a class="btn" href="index.html">واپس سرچ انجن</a>
+    </div>
+  </div>
+  <div class="path-row">
+    <input id="basePath" type="text" placeholder="Local video folder path">
+    <button type="button" id="savePathBtn">فولڈر پاتھ محفوظ کریں</button>
+  </div>
+  <div id="statusBox" class="status"></div>
+</div>
+<script>
+(function () {
+  var savedTheme = localStorage.getItem("maktab_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  var fontFamilies = {
+    jameel: "\"Jameel Noori Nastaleeq\", \"Noto Nastaliq Urdu\", system-ui, sans-serif",
+    noto: "\"Noto Nastaliq Urdu\", \"Traditional Arabic\", system-ui, sans-serif",
+    calibri: "Calibri, \"Segoe UI\", Tahoma, sans-serif",
+    system: "system-ui, -apple-system, \"Segoe UI\", Tahoma, sans-serif"
+  };
+  var savedFont = localStorage.getItem("maktab_font_family");
+  if (savedFont && fontFamilies[savedFont]) {
+    document.body.style.fontFamily = fontFamilies[savedFont];
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var rawTitle = params.get("video") || "Video";
+  var youtubeUrl = params.get("ytube") || "";
+  var cleanName = rawTitle.replace(/\s{0,4}\?/, "?").replace(/(.*)\?.*/, "$1").replace(/[\\/:*?"<>|]/g, "").trim();
+  var defaultBase = localStorage.getItem("maktab_video_base") || "file:///D:/Short Clips Aap Kay Masail Live Transmission/";
+
+  document.getElementById("vidTitle").textContent = rawTitle;
+  document.getElementById("basePath").value = defaultBase;
+
+  var ytBtn = document.getElementById("ytBtn");
+  var ytEmbedBtn = document.getElementById("ytEmbedBtn");
+  var ytFrame = document.getElementById("ytFrame");
+  var player = document.getElementById("player");
+  var statusBox = document.getElementById("statusBox");
+  var currentObjectUrl = null;
+
+  function extractYouTubeId(url) {
+    if (!url) return "";
+    var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+    return m ? m[1] : "";
+  }
+
+  var ytId = extractYouTubeId(youtubeUrl);
+  if (/^https?:\/\//i.test(youtubeUrl)) {
+    ytBtn.href = youtubeUrl;
+    ytBtn.style.display = "inline-flex";
+    if (ytId) {
+      ytEmbedBtn.style.display = "inline-flex";
+    }
+  }
+
+  function showStatus(msg) {
+    if (!msg) {
+      statusBox.style.display = "none";
+      statusBox.textContent = "";
+      return;
+    }
+    statusBox.style.display = "block";
+    statusBox.textContent = msg;
+  }
+
+  function showLocalPlayer() {
+    ytFrame.style.display = "none";
+    ytFrame.src = "about:blank";
+    player.style.display = "block";
+  }
+
+  function loadVideo(base) {
+    showLocalPlayer();
+    var normalizedBase = base.endsWith("/") || base.endsWith("\\") ? base : base + "/";
+    player.src = normalizedBase + encodeURIComponent(cleanName + ".mp4");
+    showStatus("");
+  }
+
+  player.addEventListener("error", function () {
+    showStatus("مقامی ویڈیو فائل لوڈ نہیں ہو سکی۔ آپ 'ویڈیو فائل منتخب کریں' بٹن سے فائل لوڈ کر سکتے ہیں یا YouTube بٹن استعمال کریں۔");
+  });
+
+  ytEmbedBtn.addEventListener("click", function () {
+    if (!ytId) return;
+    player.pause();
+    player.style.display = "none";
+    ytFrame.src = "https://www.youtube.com/embed/" + encodeURIComponent(ytId) + "?autoplay=1";
+    ytFrame.style.display = "block";
+    showStatus("");
+  });
+
+  document.getElementById("localVidFileInput").addEventListener("change", function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = URL.createObjectURL(file);
+    showLocalPlayer();
+    player.src = currentObjectUrl;
+    player.play().catch(function () {});
+    showStatus("لوکل ویڈیو فائل چل رہی ہے: " + file.name);
+  });
+
+  document.querySelectorAll("[data-rate]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var rate = parseFloat(this.getAttribute("data-rate"));
+      player.playbackRate = rate;
+      document.querySelectorAll("[data-rate]").forEach(function (b) { b.classList.remove("active"); });
+      this.classList.add("active");
+    });
+  });
+
+  document.getElementById("savePathBtn").addEventListener("click", function () {
+    var val = document.getElementById("basePath").value.trim();
+    if (val) {
+      localStorage.setItem("maktab_video_base", val);
+      loadVideo(val);
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (ev.code === "Space") {
+      ev.preventDefault();
+      if (player.paused) player.play().catch(function () {});
+      else player.pause();
+    } else if (ev.key === "ArrowLeft") {
+      player.currentTime = Math.max(0, player.currentTime - 5);
+    } else if (ev.key === "ArrowRight") {
+      player.currentTime = Number.isFinite(player.duration) ? Math.min(player.duration, player.currentTime + 5) : (player.currentTime + 5);
+    } else if (ev.key.toLowerCase() === "f") {
+      if (!document.fullscreenElement && player.requestFullscreen) player.requestFullscreen().catch(function () {});
+      else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    }
+  });
+
+  if (/^https?:$/i.test(window.location.protocol) && /^file:/i.test(defaultBase) && ytId) {
+    ytEmbedBtn.click();
+  } else {
+    loadVideo(defaultBase);
+  }
+})();
+</script>
+</body>
+</html>

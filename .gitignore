@@ -1,0 +1,11 @@
+# Large data files hosted via GitHub Releases (see README)
+All.AM
+dataRef.AM
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Temp
+inline_check.js

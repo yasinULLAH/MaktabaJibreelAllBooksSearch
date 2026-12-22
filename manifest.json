@@ -1,0 +1,50 @@
+{
+  "id": "./index.html",
+  "name": "Maktabatullah - Fatawa & Fiqh Search Engine",
+  "short_name": "Maktabatullah",
+  "description": "Offline-first Fatawa, Fiqh, and Islamic Books Search Engine with Regex, Urdu Synonyms, Voice Search & Shariah Calculators",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#edf2ef",
+  "theme_color": "#065f38",
+  "categories": ["books", "education", "reference"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "کتب ڈائریکٹری",
+      "short_name": "کتب",
+      "url": "./index.html?tab=books",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "محفوظ بک مارکس",
+      "short_name": "بک مارکس",
+      "url": "./index.html?tab=bookmarks",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "لغت و شرعی کیلکولیٹرز",
+      "short_name": "ٹولز",
+      "url": "./index.html?tab=tools",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
