@@ -3432,6 +3432,9 @@ html[data-theme="dark"] {
           <option value="unicode">یونیکوڈ (بلا PDF)</option>
           <option value="qa">سوال و جواب والی کتب</option>
         </select>
+        <select id="bookPackFilter" class="ctrl-select" title="یونیکوڈ کتب کو زمرہ جاتی پیک کے لحاظ سے فلٹر کریں">
+          <option value="all">تمام یونیکوڈ پیک</option>
+        </select>
         <select id="bookSortSelect" class="ctrl-select" title="کتب کو حروفِ تہجی یا مسائل کی تعداد کے لحاظ سے ترتیب دیں">
           <option value="alpha">حروفِ تہجی</option>
           <option value="most">زیادہ مسائل</option>
@@ -4200,7 +4203,7 @@ html[data-theme="dark"] {
           <div id="qaDbInfoBox" style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">لوڈنگ کی صورتحال...</div>
           <div class="form-field">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-              <input type="checkbox" id="qaDatasetToggle" checked title="آن لائن ریپو یا مقامی فولڈر سے 81,181 سوال و جواب اور 813 یونیکوڈ کتب شامل کریں">
+              <input type="checkbox" id="qaDatasetToggle" checked title="آن لائن ریپو یا مقامی فولڈر سے 81,181 سوال و جواب اور 3,439 یونیکوڈ کتب کا کیٹلاگ شامل کریں">
               <span>سوال و جواب و یونیکوڈ ڈیٹابیس فعال کریں</span>
             </label>
           </div>
@@ -4211,6 +4214,28 @@ html[data-theme="dark"] {
               لوکل fatawa_qa.json / .jsonl لوڈ کریں
               <input type="file" id="customQaJsonInput" accept=".json,.jsonl" style="display:none;">
             </label>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h4>یونیکوڈ کتب کے زمرہ جاتی پیک</h4>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0 0 8px;">بنیادی پیک پہلی بار خودکار ڈاؤن لوڈ ہوتے ہیں۔ باقی زمرہ جات (تفسیر، حدیث، فتاویٰ، اصلاحی کتب وغیرہ) آپ کی ضرورت کے مطابق ڈاؤن لوڈ/لوڈ کریں؛ لوڈ شدہ پیک آف لائن پڑھنے کے لیے محفوظ رہتے ہیں۔ کسی بھی پیک کی کتاب کھولنے پر اس کا مطلوبہ حصہ خودکار ڈاؤن لوڈ بھی ہو سکتا ہے۔</p>
+          <div id="unicodePackSummary" style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;"></div>
+          <div id="unicodePackList" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;margin-bottom:8px;"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-sm" id="refreshPacksStateBtn" title="محفوظ شدہ یونیکوڈ پیک حصوں کی صورتحال تازہ کریں">صورتحال تازہ کریں</button>
+            <button type="button" class="btn btn-sm" id="clearPacksCacheBtn" title="ڈاؤن لوڈ شدہ یونیکوڈ پیک حصے مقامی کیش سے حذف کریں">پیک کیش صاف کریں</button>
+            <label class="btn btn-sm" style="cursor:pointer;" title="پیک کی ڈاؤن لوڈ کردہ .js حصہ فائلیں (chunk-001.js وغیرہ) منتخب کر کے درآمد کریں">
+              پیک فائلیں درآمد کریں (.js)
+              <input type="file" id="importPackFilesInput" accept=".js" multiple style="display:none;">
+            </label>
+          </div>
+          <div class="form-field" style="margin-bottom:4px;">
+            <label>پیک ڈاؤن لوڈ بیس URL (اختیاری)</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input type="text" id="unicodeBaseInput" class="form-input" dir="ltr" placeholder="unicode_data/" style="flex:1;min-width:160px;" title="خالی چھوڑنے پر اسی ایپ کے unicode_data فولڈر سے پیک لوڈ ہوں گے؛ اگر پیک کہیں اور ہوسٹ ہیں تو ان کا بیس URL لکھیں">
+              <button type="button" class="btn btn-sm" id="saveUnicodeBaseBtn" title="پیک ڈاؤن لوڈ بیس URL محفوظ کریں">محفوظ کریں</button>
+            </div>
           </div>
         </div>
 
@@ -4660,6 +4685,16 @@ html[data-theme="dark"] {
     qaMerged: false,
     qaBookCache: new Map(),
     mjbBookCache: new Map(),
+    mjbPackChunkCache: new Map(),
+    unicodeCatalog: null,
+    packChunks: Object.create(null),
+    packLoaded: Object.create(null),
+    packLoading: Object.create(null),
+    packProgress: Object.create(null),
+    packErrors: Object.create(null),
+    libraryBooks: null,
+    libraryReady: false,
+    libraryLoading: null,
     mjbStatus: "idle",
     sourceFilter: "all",
     deepQaSearch: { running: false, cancel: false, seq: 0 },
@@ -6613,14 +6648,14 @@ html[data-theme="dark"] {
     return out;
   }
 
-  function classifyBookCategory(title) {
+  function classifyBookCategory(title, fallback) {
     var t = normalizeText(title || "", true);
     if (/فتاوی|فتوی|احکام|سوال|مسائل/.test(t) && !/جدید/.test(t)) return "fatawa";
     if (/نماز|صلو|وضو|طہارت|غسل|روز|رمضان|زکو|حج|عمرہ|قربانی|جناز|اعتکاف|اذان|تراویح/.test(t)) return "ibadat";
     if (/نکاح|طلاق|شادی|مہر|خلع|عدت|عورت|خواتین|پردہ|زیور|گوہر/.test(t)) return "nikah";
     if (/تجارت|بیع|بینک|سود|ربا|قرض|شرکت|اجارہ|معاملات|وراثت|میراث|وقف|جدید|سائنس|طبی|انشورنس/.test(t)) return "muamlat";
     if (/فقہ|اصول|ہدایہ|قدوری|شامی|عالمگیری|مبسوط|الاشباہ|طحاوی|رد المحتار|احسن|محیط|مختصر/.test(t)) return "fiqh";
-    return "fatawa";
+    return fallback || "fatawa";
   }
 
   function parseRecordLine(line, idx, registerInCorpus) {
@@ -6732,6 +6767,9 @@ html[data-theme="dark"] {
     }
 
     state.indexDone = true;
+    if (state.libraryReady && state.libraryBooks) {
+      mergeLibraryIntoBooks(state.libraryBooks);
+    }
     clearSearchCache();
     state.fuzzyVocab = null;
     state.fuzzyVocabCursor = 0;
@@ -6839,9 +6877,606 @@ html[data-theme="dark"] {
   var mjbQaLoadPromise = null;
   var mjbQaPendingLoads = Object.create(null);
   var mjbBookPendingLoads = Object.create(null);
+  var mjbPackChunkPending = Object.create(null);
+  var MJB_UNICODE_BASE = "unicode_data/";
   var mjbBookStore = (typeof localforage !== "undefined")
     ? localforage.createInstance({ name: "MaktabatullahMjb", storeName: "mjb_cache" })
     : null;
+
+  function unicodeDataBase() {
+    var custom = "";
+    try { custom = String(localStorage.getItem("maktab_unicode_base") || "").trim(); } catch (e) {}
+    if (custom) {
+      if (custom.charAt(custom.length - 1) !== "/") custom += "/";
+      return custom;
+    }
+    return MJB_UNICODE_BASE;
+  }
+
+  function formatBytesMb(bytes) {
+    var n = Number(bytes) || 0;
+    if (n <= 0) return "0 MB";
+    var mb = n / (1024 * 1024);
+    if (mb >= 1024) return (mb / 1024).toFixed(2) + " GB";
+    if (mb >= 10) return Math.round(mb) + " MB";
+    return mb.toFixed(1) + " MB";
+  }
+
+  function padChunkNo(n) {
+    var s = String(n);
+    while (s.length < 3) s = "0" + s;
+    return s;
+  }
+
+  function getUnicodePackMeta(packId) {
+    var cat = state.unicodeCatalog;
+    if (!cat || !Array.isArray(cat.packs)) return null;
+    for (var i = 0; i < cat.packs.length; i++) {
+      if (cat.packs[i].id === packId) return cat.packs[i];
+    }
+    return null;
+  }
+
+  function getPackTitle(packId) {
+    var meta = getUnicodePackMeta(packId);
+    return meta ? (meta.title || packId) : (packId || "");
+  }
+
+  function mjbBookHasUsableText(u) {
+    if (!u || !u.has_text) return false;
+    if (u.low_text) return false;
+    if ((u.total_pages_with_text || 0) > 1) return true;
+    if ((u.text_length || 0) > 5000) return true;
+    return !u.pdf_filename;
+  }
+
+  function parsePackChunkTxt(txt) {
+    var s = String(txt || "");
+    var trimmed = s.trim();
+    if (!trimmed) throw new Error("Empty payload");
+    if (trimmed.indexOf("version https://git-lfs.github.com/spec/v1") === 0) throw new Error("LFS pointer");
+    if (trimmed.charCodeAt(0) === 123) return JSON.parse(trimmed);
+    var marker = s.indexOf("__MJB_PACK_CHUNK__[");
+    var eq = marker !== -1 ? s.indexOf("=", marker) : s.indexOf("=");
+    var start = s.indexOf("{", eq === -1 ? 0 : eq);
+    var end = s.lastIndexOf("}");
+    if (start === -1 || end <= start) throw new Error("Invalid pack chunk");
+    return JSON.parse(s.slice(start, end + 1));
+  }
+
+  function getChunkCacheKey(packId, chunkNo) {
+    return "chunk:" + packId + ":" + chunkNo;
+  }
+
+  function syncPackLoadedFlag(packId) {
+    var pack = getUnicodePackMeta(packId);
+    if (!pack) return;
+    var cm = state.packChunks[packId] || {};
+    var cnt = 0;
+    for (var c = 1; c <= pack.chunk_count; c++) if (cm[c]) cnt++;
+    var was = Boolean(state.packLoaded[packId]);
+    var now = pack.chunk_count > 0 && cnt >= pack.chunk_count;
+    state.packLoaded[packId] = now;
+    if (was !== now) {
+      renderUnicodePackManager();
+      updateQaDbInfoBox();
+    }
+  }
+
+  function fetchPackChunk(packId, chunkNo, opts) {
+    opts = opts || {};
+    var cacheKey = getChunkCacheKey(packId, chunkNo);
+    if (state.mjbPackChunkCache.has(cacheKey)) {
+      var hit = state.mjbPackChunkCache.get(cacheKey);
+      setLruMapItem(state.mjbPackChunkCache, cacheKey, hit, 8);
+      return Promise.resolve(hit);
+    }
+    if (mjbPackChunkPending[cacheKey]) return mjbPackChunkPending[cacheKey];
+    var packMeta = getUnicodePackMeta(packId);
+    var chunkBytesHint = (packMeta && Array.isArray(packMeta.chunk_bytes) && packMeta.chunk_bytes[chunkNo - 1]) || 0;
+    var p = (mjbBookStore ? mjbBookStore.getItem(cacheKey).catch(function () { return null; }) : Promise.resolve(null))
+      .then(function (idbHit) {
+        if (idbHit && typeof idbHit === "object" && idbHit.pack === packId && parseInt(idbHit.chunk, 10) === chunkNo) {
+          return idbHit;
+        }
+        var url = unicodeDataBase() + "packs/" + encodeURIComponent(packId) + "/chunk-" + padChunkNo(chunkNo) + ".js";
+        return fetchTextWithProgress(url, chunkBytesHint, opts.onProgress || null).then(function (txt) {
+          var payload = parsePackChunkTxt(txt);
+          if (!payload || payload.pack !== packId || (parseInt(payload.chunk, 10) || 0) !== chunkNo) {
+            throw new Error("Invalid pack chunk payload");
+          }
+          if (mjbBookStore) mjbBookStore.setItem(cacheKey, payload).catch(function () {});
+          return payload;
+        });
+      })
+      .then(function (payload) {
+        delete mjbPackChunkPending[cacheKey];
+        if (!state.packChunks[packId]) state.packChunks[packId] = Object.create(null);
+        state.packChunks[packId][chunkNo] = true;
+        setLruMapItem(state.mjbPackChunkCache, cacheKey, payload, 8);
+        syncPackLoadedFlag(packId);
+        return payload;
+      })
+      .catch(function (err) {
+        delete mjbPackChunkPending[cacheKey];
+        throw err;
+      });
+    mjbPackChunkPending[cacheKey] = p;
+    return p;
+  }
+
+  function loadBookFromPack(meta) {
+    var bookId = String(meta.id || meta.book_id || "");
+    var packId = meta.pack;
+    var chunks = (Array.isArray(meta.chunks) && meta.chunks.length) ? meta.chunks.slice() : [1];
+    return Promise.all(chunks.map(function (cn) { return fetchPackChunk(packId, cn); })).then(function (payloads) {
+      var book = null;
+      for (var i = 0; i < payloads.length && !book; i++) {
+        var pl = payloads[i];
+        if (pl && pl.books && pl.books[bookId]) book = pl.books[bookId];
+      }
+      if (!book) throw new Error("Book not found in pack");
+      if (chunks.length > 1 || book._partTotal) {
+        var allPages = Array.isArray(book.pages) ? book.pages.slice() : [];
+        var parts = [];
+        for (var j = 0; j < payloads.length; j++) {
+          var payload = payloads[j];
+          if (payload && Array.isArray(payload.parts)) {
+            for (var k = 0; k < payload.parts.length; k++) {
+              if (String(payload.parts[k].id) === bookId) parts.push(payload.parts[k]);
+            }
+          }
+        }
+        parts.sort(function (a, b) { return (parseInt(a.part, 10) || 0) - (parseInt(b.part, 10) || 0); });
+        for (var p = 0; p < parts.length; p++) {
+          if (Array.isArray(parts[p].pages)) allPages = allPages.concat(parts[p].pages);
+        }
+        var assembled = {};
+        for (var key in book) {
+          if (Object.prototype.hasOwnProperty.call(book, key) && key !== "_partTotal") assembled[key] = book[key];
+        }
+        assembled.pages = allPages;
+        book = assembled;
+      }
+      return book;
+    });
+  }
+
+  function refreshUnicodePackState() {
+    if (!state.unicodeCatalog) return Promise.resolve();
+    if (!mjbBookStore || typeof mjbBookStore.keys !== "function") {
+      renderUnicodePackManager();
+      return Promise.resolve();
+    }
+    return mjbBookStore.keys().then(function (keys) {
+      var chunks = Object.create(null);
+      for (var i = 0; i < keys.length; i++) {
+        var k = String(keys[i]);
+        if (k.indexOf("chunk:") !== 0) continue;
+        var parts = k.split(":");
+        if (parts.length !== 3) continue;
+        var pid = parts[1];
+        var n = parseInt(parts[2], 10);
+        if (!pid || !n) continue;
+        if (!chunks[pid]) chunks[pid] = Object.create(null);
+        chunks[pid][n] = true;
+      }
+      state.packChunks = chunks;
+      var packs = state.unicodeCatalog.packs || [];
+      for (var p = 0; p < packs.length; p++) {
+        var pack = packs[p];
+        var cm = chunks[pack.id] || {};
+        var cnt = 0;
+        for (var c = 1; c <= pack.chunk_count; c++) if (cm[c]) cnt++;
+        state.packLoaded[pack.id] = pack.chunk_count > 0 && cnt >= pack.chunk_count;
+      }
+      renderUnicodePackManager();
+      updateQaDbInfoBox();
+    }).catch(function () {});
+  }
+
+  function autoLoadDefaultUnicodePacks() {
+    var cat = state.unicodeCatalog;
+    if (!cat || !Array.isArray(cat.packs)) return Promise.resolve();
+    var defaults = cat.packs.filter(function (p) { return p.default; });
+    var chain = Promise.resolve();
+    defaults.forEach(function (pack) {
+      chain = chain.then(function () {
+        if (state.packLoaded[pack.id] || state.packLoading[pack.id]) return null;
+        return loadUnicodePack(pack.id, { silent: true }).catch(function () { return null; });
+      });
+    });
+    return chain;
+  }
+
+  function loadUnicodePack(packId, opts) {
+    opts = opts || {};
+    if (state.packLoading[packId]) return state.packLoading[packId];
+    var pack = getUnicodePackMeta(packId);
+    if (!pack) return Promise.reject(new Error("Pack not found"));
+    if (!state.packChunks[packId]) state.packChunks[packId] = Object.create(null);
+    var missing = [];
+    for (var c = 1; c <= pack.chunk_count; c++) {
+      if (!state.packChunks[packId][c]) missing.push(c);
+    }
+    if (!missing.length) {
+      state.packLoaded[packId] = true;
+      state.packErrors[packId] = "";
+      renderUnicodePackManager();
+      updateQaDbInfoBox();
+      return Promise.resolve();
+    }
+    state.packErrors[packId] = "";
+    state.packProgress[packId] = {
+      done: pack.chunk_count - missing.length,
+      total: pack.chunk_count,
+      pct: Math.round(((pack.chunk_count - missing.length) / pack.chunk_count) * 100)
+    };
+    var doneCount = 0;
+    var chain = Promise.resolve();
+    missing.forEach(function (chunkNo) {
+      chain = chain.then(function () {
+        return fetchPackChunk(packId, chunkNo, {
+          onProgress: function (pct) {
+            var cur = state.packProgress[packId];
+            if (cur) {
+              cur.pct = Math.max(0, Math.min(99, Math.round(((doneCount + pct / 100) / pack.chunk_count) * 100)));
+            }
+            updateUnicodePackProgressUi(packId);
+          }
+        }).then(function () {
+          doneCount++;
+          state.packProgress[packId] = {
+            done: pack.chunk_count - missing.length + doneCount,
+            total: pack.chunk_count,
+            pct: Math.round(((pack.chunk_count - missing.length + doneCount) / pack.chunk_count) * 100)
+          };
+          renderUnicodePackManager();
+        });
+      });
+    });
+    var p = chain.then(function () {
+      state.packLoaded[packId] = true;
+      state.packErrors[packId] = "";
+      delete state.packLoading[packId];
+      delete state.packProgress[packId];
+      renderUnicodePackManager();
+      updateQaDbInfoBox();
+      if (!opts.silent) showToast((pack.title || packId) + " پیک لوڈ ہو گیا");
+    }).catch(function (err) {
+      delete state.packLoading[packId];
+      delete state.packProgress[packId];
+      state.packErrors[packId] = (err && err.message) ? err.message : "خرابی";
+      renderUnicodePackManager();
+      if (!opts.silent) showToast((pack.title || packId) + " ڈاؤن لوڈ نہیں ہو سکا");
+      throw err;
+    });
+    state.packLoading[packId] = p;
+    renderUnicodePackManager();
+    return p;
+  }
+
+  function unloadUnicodePack(packId) {
+    var pack = getUnicodePackMeta(packId);
+    if (!pack) return Promise.resolve();
+    var ops = [];
+    for (var c = 1; c <= pack.chunk_count; c++) {
+      if (state.packChunks[packId]) delete state.packChunks[packId][c];
+      state.mjbPackChunkCache.delete(getChunkCacheKey(packId, c));
+      if (mjbBookStore) ops.push(mjbBookStore.removeItem(getChunkCacheKey(packId, c)).catch(function () {}));
+    }
+    state.mjbBookCache.clear();
+    return Promise.all(ops).then(function () {
+      state.packLoaded[packId] = false;
+      state.packErrors[packId] = "";
+      renderUnicodePackManager();
+      updateQaDbInfoBox();
+      showToast((pack.title || packId) + " پیک ہٹا دیا گیا");
+    });
+  }
+
+  function clearUnicodePacksCache() {
+    function finish() {
+      state.packChunks = Object.create(null);
+      state.packLoaded = Object.create(null);
+      state.mjbPackChunkCache.clear();
+      state.mjbBookCache.clear();
+      renderUnicodePackManager();
+      updateQaDbInfoBox();
+      showToast("یونیکوڈ پیک کیش صاف ہو گیا");
+    }
+    if (!mjbBookStore || typeof mjbBookStore.keys !== "function") {
+      finish();
+      return Promise.resolve();
+    }
+    return mjbBookStore.keys().then(function (keys) {
+      var removals = [];
+      for (var i = 0; i < keys.length; i++) {
+        var k = String(keys[i]);
+        if (k.indexOf("chunk:") === 0) removals.push(mjbBookStore.removeItem(k).catch(function () {}));
+      }
+      return Promise.all(removals);
+    }).then(finish).catch(function () { finish(); });
+  }
+
+  function importPackChunkFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var imported = 0;
+    var chain = Promise.resolve();
+    files.forEach(function (file) {
+      chain = chain.then(function () {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function (ev) { resolve(String((ev && ev.target && ev.target.result) || "")); };
+          reader.onerror = function () { reject(new Error("read error")); };
+          reader.readAsText(file, "utf-8");
+        });
+      }).then(function (txt) {
+        var payload = parsePackChunkTxt(txt);
+        if (!payload || !payload.pack) throw new Error("invalid");
+        var pid = String(payload.pack);
+        var cno = parseInt(payload.chunk, 10) || 0;
+        if (!cno) throw new Error("invalid");
+        if (!state.packChunks[pid]) state.packChunks[pid] = Object.create(null);
+        state.packChunks[pid][cno] = true;
+        setLruMapItem(state.mjbPackChunkCache, getChunkCacheKey(pid, cno), payload, 8);
+        imported++;
+        if (mjbBookStore) return mjbBookStore.setItem(getChunkCacheKey(pid, cno), payload).catch(function () {});
+        return null;
+      }).catch(function () { return null; });
+    });
+    chain.then(function () {
+      var packs = (state.unicodeCatalog && state.unicodeCatalog.packs) ? state.unicodeCatalog.packs : [];
+      packs.forEach(function (pack) {
+        var cm = state.packChunks[pack.id] || {};
+        var cnt = 0;
+        for (var c = 1; c <= pack.chunk_count; c++) if (cm[c]) cnt++;
+        state.packLoaded[pack.id] = pack.chunk_count > 0 && cnt >= pack.chunk_count;
+      });
+      renderUnicodePackManager();
+      updateQaDbInfoBox();
+      showToast(imported > 0 ? (imported + " پیک فائل(یں) درآمد ہو گئیں") : "کوئی درست پیک فائل نہیں ملی");
+    });
+  }
+
+  function updateUnicodePackProgressUi(packId) {
+    var el = document.querySelector('[data-pack-status="' + packId + '"]');
+    if (!el) return;
+    var progress = state.packProgress[packId];
+    if (progress && state.packLoading[packId]) {
+      el.textContent = "ڈاؤن لوڈ ہو رہا ہے… " + progress.pct + "%";
+    }
+  }
+
+  function renderUnicodePackManager() {
+    var listEl = document.getElementById("unicodePackList");
+    var sumEl = document.getElementById("unicodePackSummary");
+    if (!listEl) return;
+    var cat = state.unicodeCatalog;
+    if (!cat || !Array.isArray(cat.packs) || !cat.packs.length) {
+      listEl.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);padding:8px;">یونیکوڈ پیک کیٹلاگ لوڈ نہیں ہوا یا دستیاب نہیں۔</div>';
+      if (sumEl) sumEl.textContent = "";
+      return;
+    }
+    var stats = cat.stats || {};
+    var loadedCount = 0;
+    var loadedBytes = 0;
+    var totalBytes = 0;
+    var html = "";
+    cat.packs.forEach(function (pack) {
+      totalBytes += pack.bytes || 0;
+      var cm = state.packChunks[pack.id] || {};
+      var done = 0;
+      for (var c = 1; c <= pack.chunk_count; c++) if (cm[c]) done++;
+      var isLoaded = pack.chunk_count > 0 && done >= pack.chunk_count;
+      if (isLoaded) {
+        loadedCount++;
+        loadedBytes += pack.bytes || 0;
+      }
+      var progress = state.packProgress[pack.id];
+      var loading = Boolean(state.packLoading[pack.id]);
+      var statusText;
+      if (loading) {
+        statusText = "ڈاؤن لوڈ ہو رہا ہے… " + (progress ? progress.pct : 0) + "%";
+      } else if (isLoaded) {
+        statusText = "لوڈ شدہ (آف لائن دستیاب)";
+      } else if (done > 0) {
+        statusText = "جزوی: " + done + " / " + pack.chunk_count + " حصے";
+      } else if (state.packErrors[pack.id]) {
+        statusText = "ڈاؤن لوڈ ناکام — فائل دستیاب نہیں";
+      } else {
+        statusText = pack.default ? "بنیادی پیک — خودکار ڈاؤن لوڈ" : "لوڈ نہیں ہوا";
+      }
+      var btnHtml;
+      if (isLoaded) {
+        btnHtml = '<button type="button" class="btn btn-sm" data-pack-action="unload" data-pack-id="' + escapeHtml(pack.id) + '">ہٹائیں</button>';
+      } else {
+        btnHtml = '<button type="button" class="btn btn-sm' + (pack.default && !done ? ' primary' : '') + '" data-pack-action="load" data-pack-id="' + escapeHtml(pack.id) + '"' + (loading ? ' disabled' : '') + '>' +
+          (loading ? 'لوڈ ہو رہا ہے…' : (done > 0 ? 'باقی لوڈ کریں' : 'ڈاؤن لوڈ کریں')) + '</button>';
+      }
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-subtle);">' +
+        '<div style="min-width:0;text-align:right;">' +
+        '<div style="font-size:0.88rem;font-weight:600;">' + escapeHtml(pack.title || pack.id) +
+        (pack.default ? ' <span class="kind-badge" style="margin-right:4px;">بنیادی</span>' : '') + '</div>' +
+        '<div style="font-size:0.76rem;color:var(--muted);">' + (pack.book_count || 0).toLocaleString() + ' کتب • ' + formatBytesMb(pack.bytes) + ' • ' + (pack.chunk_count || 0) + ' حصے • <span data-pack-status="' + escapeHtml(pack.id) + '">' + escapeHtml(statusText) + '</span></div>' +
+        (pack.description ? '<div style="font-size:0.74rem;color:var(--muted);">' + escapeHtml(pack.description) + '</div>' : '') +
+        '</div>' + btnHtml + '</div>';
+    });
+    listEl.innerHTML = html;
+    if (sumEl) {
+      sumEl.textContent = "کل " + cat.packs.length + " پیک • " + ((stats.books || 0).toLocaleString()) + " یونیکوڈ کتب • کل حجم " + formatBytesMb(totalBytes) + " • لوڈ شدہ: " + loadedCount + " پیک (" + formatBytesMb(loadedBytes) + ")";
+    }
+    listEl.querySelectorAll("[data-pack-action]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var action = this.getAttribute("data-pack-action");
+        var pid = this.getAttribute("data-pack-id");
+        if (action === "load") {
+          loadUnicodePack(pid, {}).catch(function () {});
+        } else if (action === "unload") {
+          unloadUnicodePack(pid);
+        }
+      });
+    });
+  }
+
+  function syncUnicodeBaseInput() {
+    var input = document.getElementById("unicodeBaseInput");
+    if (!input) return;
+    try { input.value = localStorage.getItem("maktab_unicode_base") || ""; } catch (e) {}
+  }
+
+  function populateBookPackFilter() {
+    var sel = document.getElementById("bookPackFilter");
+    if (!sel) return;
+    var cur = sel.value || "all";
+    var cat = state.unicodeCatalog;
+    var html = '<option value="all">تمام یونیکوڈ پیک</option>';
+    if (cat && Array.isArray(cat.packs)) {
+      for (var i = 0; i < cat.packs.length; i++) {
+        var p = cat.packs[i];
+        html += '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.title || p.id) + ' (' + (p.book_count || 0) + ')</option>';
+      }
+    }
+    html += '<option value="none">بغیر پیک / PDF اشاریہ</option>';
+    sel.innerHTML = html;
+    sel.value = cur;
+    if (sel.value !== cur) sel.value = "all";
+  }
+
+  function loadUnicodeCatalog(bases) {
+    var primaryBase = unicodeDataBase();
+    var urls = [primaryBase + "catalog.js"];
+    if (primaryBase !== MJB_UNICODE_BASE) urls.push(MJB_UNICODE_BASE + "catalog.js");
+    var chain = Promise.reject(new Error("start"));
+    urls.forEach(function (url) {
+      chain = chain.catch(function () {
+        return fetchTextWithProgress(url, 2800000, null).then(function (txt) {
+          var parsed = parseMjbJsPayload(txt, false);
+          if (!parsed || !Array.isArray(parsed.books)) throw new Error("Invalid catalog");
+          if (mjbBookStore) mjbBookStore.setItem("mjb_unicode_catalog_v2", parsed).catch(function () {});
+          return parsed;
+        });
+      });
+    });
+    return chain.catch(function () {
+      return fetchTextWithProgress(bases.meta + "index.js", 640000, null)
+        .catch(function () { return fetchTextWithProgress(bases.metaFallback + "index.js", 640000, null); })
+        .then(function (txt) {
+          var parsed = parseMjbJsPayload(txt, false);
+          if (mjbBookStore) mjbBookStore.setItem("mjb_unicode_catalog_v2", parsed).catch(function () {});
+          return parsed;
+        });
+    });
+  }
+
+  function ensureLibraryCatalogLoaded() {
+    if (state.libraryReady) return Promise.resolve({ books: state.libraryBooks || [] });
+    if (state.libraryLoading) return state.libraryLoading;
+    var cachedP = mjbBookStore
+      ? mjbBookStore.getItem("mjb_library_v1").catch(function () { return null; })
+      : Promise.resolve(null);
+    state.libraryLoading = cachedP.then(function (cached) {
+      if (cached && Array.isArray(cached.books)) return cached;
+      var base = unicodeDataBase();
+      var url = base + "library.js";
+      return fetchTextWithProgress(url, 2500000, null)
+        .catch(function () {
+          if (base === MJB_UNICODE_BASE) throw new Error("library unavailable");
+          return fetchTextWithProgress(MJB_UNICODE_BASE + "library.js", 2500000, null);
+        })
+        .then(function (txt) {
+          var parsed = parseMjbJsPayload(txt, false);
+          if (mjbBookStore) mjbBookStore.setItem("mjb_library_v1", parsed).catch(function () {});
+          return parsed;
+        });
+    }).then(function (lib) {
+      state.libraryLoading = null;
+      state.libraryBooks = (lib && Array.isArray(lib.books)) ? lib.books : [];
+      state.libraryReady = true;
+      if (state.indexDone) mergeLibraryIntoBooks(state.libraryBooks);
+      return lib;
+    }).catch(function () {
+      state.libraryLoading = null;
+      return null;
+    });
+    return state.libraryLoading;
+  }
+
+  function mergeLibraryIntoBooks(libBooks) {
+    if (!state.indexDone) return;
+    if (!Array.isArray(libBooks) || !libBooks.length) return;
+    var activeBookObj = state.activeBookIdx >= 0 ? state.books[state.activeBookIdx] : null;
+    var activeTocObj = state.activeTocBookIdx >= 0 ? state.books[state.activeTocBookIdx] : null;
+    var pdfLookup = Object.create(null);
+    for (var b = 0; b < state.books.length; b++) {
+      var bp = (state.books[b].pdf || "").toLowerCase();
+      if (bp) pdfLookup[bp] = state.books[b];
+    }
+    var changed = false;
+    for (var i = 0; i < libBooks.length; i++) {
+      var lb = libBooks[i];
+      if (!lb) continue;
+      var bid = String(lb.book_id || "");
+      if (bid && state.bookByMjbId[bid] !== undefined) continue;
+      var pdfName = String(lb.pdf_filename || "").trim();
+      var pdfKey = pdfName.toLowerCase();
+      if (pdfKey && pdfLookup[pdfKey]) {
+        var eb = pdfLookup[pdfKey];
+        if (bid && !eb.libraryBookId) eb.libraryBookId = bid;
+        if (!eb.author && lb.author) eb.author = lb.author;
+        if (!eb.publisher && lb.publisher) eb.publisher = lb.publisher;
+        if (!eb.mjbCategory && lb.category_path) {
+          eb.mjbCategory = Array.isArray(lb.category_path) ? lb.category_path.join(" / ") : String(lb.category_path);
+        }
+        if (!eb.pageCount && lb.page_count) eb.pageCount = lb.page_count;
+        continue;
+      }
+      if (!bid) continue;
+      var idx = state.books.length;
+      state.books.push({
+        id: idx,
+        pdf: pdfName,
+        bookKey: pdfName || ("lib:" + bid),
+        mjbId: "",
+        libraryBookId: bid,
+        title: lb.book_title || ("کتاب " + bid),
+        author: lb.author || "",
+        publisher: lb.publisher || "",
+        mjbCategory: Array.isArray(lb.category_path) ? lb.category_path.join(" / ") : (lb.category_path || ""),
+        topCategory: "",
+        cat: "other",
+        hasText: false,
+        hasPdf: Boolean(pdfName),
+        pageCount: lb.page_count || 0,
+        qaCount: 0,
+        entries: []
+      });
+      if (pdfKey) pdfLookup[pdfKey] = state.books[idx];
+      changed = true;
+    }
+    if (!changed) return;
+    state.books.sort(function (a, b) {
+      return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
+    });
+    state.bookByPdf = Object.create(null);
+    state.bookByMjbId = Object.create(null);
+    for (var s = 0; s < state.books.length; s++) {
+      state.books[s].id = s;
+      var k = state.books[s].pdf || state.books[s].bookKey || state.books[s].title;
+      state.bookByPdf[k] = s;
+      if (state.books[s].mjbId) state.bookByMjbId[String(state.books[s].mjbId)] = s;
+      var entries = state.books[s].entries;
+      for (var e = 0; e < entries.length; e++) entries[e].bookIdx = s;
+    }
+    if (activeBookObj) state.activeBookIdx = activeBookObj.id;
+    if (activeTocObj) state.activeTocBookIdx = activeTocObj.id;
+    updateCorpusHeaderStats();
+    updateDbInfoBox();
+    if (document.getElementById("booksModal").classList.contains("open")) {
+      renderBookToc(state.activeTocBookIdx >= 0 ? state.activeTocBookIdx : -1, state.activeTocPage || 0);
+    }
+  }
 
   function yieldToMain() {
     if (typeof window !== "undefined" && window.scheduler && typeof window.scheduler.yield === "function") {
@@ -6860,8 +7495,15 @@ html[data-theme="dark"] {
     var qaBooksCount = state.qaIndexData && state.qaIndexData.books ? state.qaIndexData.books.length : 0;
     var qaRecCount = state.qaIndexData && state.qaIndexData.entries ? state.qaIndexData.entries.length : 0;
     var totalMjb = state.mjbIndexData && state.mjbIndexData.books ? state.mjbIndexData.books.length : 0;
+    var packCount = state.unicodeCatalog && state.unicodeCatalog.packs ? state.unicodeCatalog.packs.length : 0;
+    var loadedPacks = 0;
+    if (packCount) {
+      var packs = state.unicodeCatalog.packs;
+      for (var i = 0; i < packs.length; i++) if (state.packLoaded[packs[i].id]) loadedPacks++;
+    }
     if (state.qaMerged) {
-      box.textContent = "سوال و جواب: " + qaRecCount.toLocaleString() + " (" + qaBooksCount + " کتب) • کل یونیکوڈ کتب: " + totalMjb;
+      box.textContent = "سوال و جواب: " + qaRecCount.toLocaleString() + " (" + qaBooksCount + " کتب) • کل یونیکوڈ کتب: " + totalMjb +
+        (packCount ? " (" + packCount + " پیک" + (loadedPacks ? "، لوڈ شدہ: " + loadedPacks : "") + ")" : "");
     } else if (fallbackText) {
       box.textContent = fallbackText;
     } else {
@@ -7015,7 +7657,9 @@ html[data-theme="dark"] {
         bk.publisher = matched.publisher || "";
         bk.mjbCategory = matched.category || "";
         bk.topCategory = matched.top_category || "";
-        bk.hasText = Boolean(matched.has_text && (matched.total_pages_with_text || 0) > 1);
+        bk.mjbPack = matched.pack || "";
+        bk.mjbChunkCount = matched.chunk_count || 0;
+        bk.hasText = mjbBookHasUsableText(matched);
         bk.hasPdf = true;
         bk.pageCount = matched.page_count || 0;
         state.bookByMjbId[bk.mjbId] = i;
@@ -7034,10 +7678,30 @@ html[data-theme="dark"] {
         state.books[bIdx].publisher = u.publisher || "";
         state.books[bIdx].mjbCategory = u.category || "";
         state.books[bIdx].topCategory = u.top_category || "";
-        state.books[bIdx].hasText = Boolean(u.has_text && (u.total_pages_with_text || 0) > 1);
+        state.books[bIdx].mjbPack = u.pack || "";
+        state.books[bIdx].mjbChunkCount = u.chunk_count || 0;
+        state.books[bIdx].hasText = mjbBookHasUsableText(u);
         state.books[bIdx].hasPdf = true;
         state.books[bIdx].pageCount = u.page_count || 0;
         state.bookByMjbId[uId] = bIdx;
+        continue;
+      }
+      var libMatch = null;
+      for (var libI = 0; libI < state.books.length; libI++) {
+        if (state.books[libI].libraryBookId === uId) { libMatch = state.books[libI]; break; }
+      }
+      if (libMatch) {
+        libMatch.mjbId = uId;
+        libMatch.author = libMatch.author || u.author || "";
+        libMatch.publisher = libMatch.publisher || u.publisher || "";
+        libMatch.mjbCategory = u.category || libMatch.mjbCategory || "";
+        libMatch.topCategory = u.top_category || "";
+        libMatch.mjbPack = u.pack || "";
+        libMatch.mjbChunkCount = u.chunk_count || 0;
+        libMatch.cat = classifyBookCategory((u.title || "") + " " + (u.category || ""), (u.pack && u.pack !== "fatawa_fiqh") ? "other" : "fatawa");
+        libMatch.hasText = mjbBookHasUsableText(u);
+        libMatch.pageCount = u.page_count || libMatch.pageCount || 0;
+        state.bookByMjbId[uId] = libMatch.id;
         continue;
       }
       var newIdx = state.books.length;
@@ -7052,8 +7716,10 @@ html[data-theme="dark"] {
         publisher: u.publisher || "",
         mjbCategory: u.category || "",
         topCategory: u.top_category || "",
-        cat: classifyBookCategory((u.title || "") + " " + (u.category || "")),
-        hasText: Boolean(u.has_text),
+        mjbPack: u.pack || "",
+        mjbChunkCount: u.chunk_count || 0,
+        cat: classifyBookCategory((u.title || "") + " " + (u.category || ""), (u.pack && u.pack !== "fatawa_fiqh") ? "other" : "fatawa"),
+        hasText: mjbBookHasUsableText(u),
         hasPdf: Boolean(pdfName),
         pageCount: u.page_count || 0,
         qaCount: 0,
@@ -7081,6 +7747,11 @@ html[data-theme="dark"] {
     if (activeTocObj) state.activeTocBookIdx = activeTocObj.id;
     updateCorpusHeaderStats();
     updateDbInfoBox();
+    populateBookPackFilter();
+    if (document.getElementById("booksModal").classList.contains("open")) {
+      if (state.activeTocBookIdx >= 0) renderBookToc(state.activeTocBookIdx, state.activeTocPage || 0);
+      else renderBooksDirectory();
+    }
   }
 
   function mergeQaIndexIntoCorpus(qaIdx) {
@@ -7123,7 +7794,9 @@ html[data-theme="dark"] {
             publisher: "",
             mjbCategory: qBook.top_category || "",
             topCategory: qBook.top_category || "",
-            cat: classifyBookCategory(qBook.title || ""),
+            mjbPack: "",
+            mjbChunkCount: 0,
+            cat: classifyBookCategory(qBook.title || "", "other"),
             hasText: true,
             hasPdf: false,
             pageCount: 0,
@@ -7243,32 +7916,31 @@ html[data-theme="dark"] {
     if (!forceRefresh && mjbQaLoadPromise) return mjbQaLoadPromise;
     state.mjbStatus = "loading";
 
-    var booksIdxPromise = (!forceRefresh && mjbBookStore)
-      ? mjbBookStore.getItem("mjb_books_idx_v1").catch(function () { return null; })
+    var catalogPromise = (!forceRefresh && mjbBookStore)
+      ? mjbBookStore.getItem("mjb_unicode_catalog_v2").catch(function () { return null; })
       : Promise.resolve(null);
     var qaIdxPromise = (!forceRefresh && mjbBookStore)
       ? mjbBookStore.getItem("mjb_qa_idx_v1").catch(function () { return null; })
       : Promise.resolve(null);
 
     mjbQaLoadPromise = resolveMjbBases().then(function (bases) {
-      return Promise.all([booksIdxPromise, qaIdxPromise]).then(function (cachedPair) {
-        var cachedBooks = cachedPair[0];
+      return Promise.all([catalogPromise, qaIdxPromise]).then(function (cachedPair) {
+        var cachedCatalog = cachedPair[0];
         var cachedQa = cachedPair[1];
-        var haveCachedBooks = !!(cachedBooks && Array.isArray(cachedBooks.books));
+        var haveCachedCatalog = !!(cachedCatalog && Array.isArray(cachedCatalog.books));
         var haveCachedQa = !!(cachedQa && Array.isArray(cachedQa.entries));
-        if (!haveCachedBooks || !haveCachedQa) {
+        if (!haveCachedCatalog) {
+          updateQaLoadPill("", "یونیکوڈ کیٹلاگ لوڈ ہو رہا ہے...");
+        } else if (!haveCachedQa) {
           updateQaLoadPill("", "سوال و جواب لوڈ ہو رہا ہے...");
         }
 
-        var pBooks = haveCachedBooks
-          ? Promise.resolve(cachedBooks)
-          : fetchTextWithProgress(bases.meta + "index.js", 640000, null)
-              .catch(function () { return fetchTextWithProgress(bases.metaFallback + "index.js", 640000, null); })
-              .then(function (txt) {
-                var parsed = parseMjbJsPayload(txt, false);
-                if (mjbBookStore) mjbBookStore.setItem("mjb_books_idx_v1", parsed).catch(function () {});
-                return parsed;
-              });
+        var pCatalog = haveCachedCatalog
+          ? Promise.resolve(cachedCatalog)
+          : loadUnicodeCatalog(bases).then(function (catalog) {
+              updateQaLoadPill("", "سوال و جواب لوڈ ہو رہا ہے...");
+              return catalog;
+            });
 
         var pQa = haveCachedQa
           ? Promise.resolve(cachedQa)
@@ -7281,10 +7953,16 @@ html[data-theme="dark"] {
               return parsed;
             });
 
-        return pBooks.then(function (booksIdx) {
-          if (state.indexDone) enrichBooksFromMjbIndex(booksIdx);
-          else state.mjbIndexData = booksIdx;
-          return pQa;
+        return pCatalog.then(function (catalog) {
+          state.unicodeCatalog = (catalog && Array.isArray(catalog.packs)) ? catalog : null;
+          state.mjbIndexData = catalog;
+          if (state.indexDone) enrichBooksFromMjbIndex(catalog);
+          return refreshUnicodePackState().then(function () {
+            if (state.unicodeCatalog) {
+              setTimeout(function () { autoLoadDefaultUnicodePacks(); }, 1200);
+            }
+            return pQa;
+          });
         }).then(function (qaIdx) {
           state.qaIndexData = qaIdx;
           if (state.indexDone) return mergeQaIndexIntoCorpus(qaIdx);
@@ -7352,17 +8030,8 @@ html[data-theme="dark"] {
     return p;
   }
 
-  function loadMjbFullBook(bookId) {
-    bookId = String(bookId || "");
-    if (!bookId) return Promise.reject(new Error("Missing bookId"));
-    if (state.mjbBookCache.has(bookId)) {
-      var ramHit = state.mjbBookCache.get(bookId);
-      setLruMapItem(state.mjbBookCache, bookId, ramHit, 6);
-      return Promise.resolve(ramHit);
-    }
-    if (mjbBookPendingLoads[bookId]) return mjbBookPendingLoads[bookId];
-
-    var p = (mjbBookStore ? mjbBookStore.getItem("book:" + bookId).catch(function () { return null; }) : Promise.resolve(null))
+  function loadMjbLegacyFullBook(bookId) {
+    return (mjbBookStore ? mjbBookStore.getItem("book:" + bookId).catch(function () { return null; }) : Promise.resolve(null))
       .then(function (idbHit) {
         if (idbHit && typeof idbHit === "object") return idbHit;
         return resolveMjbBases().then(function (bases) {
@@ -7375,16 +8044,37 @@ html[data-theme="dark"] {
             return parsed;
           });
         });
-      })
-      .then(function (data) {
-        delete mjbBookPendingLoads[bookId];
-        setLruMapItem(state.mjbBookCache, bookId, data, 6);
-        return data;
-      })
-      .catch(function (err) {
-        delete mjbBookPendingLoads[bookId];
-        throw err;
       });
+  }
+
+  function loadMjbFullBook(bookId) {
+    bookId = String(bookId || "");
+    if (!bookId) return Promise.reject(new Error("Missing bookId"));
+    if (state.mjbBookCache.has(bookId)) {
+      var ramHit = state.mjbBookCache.get(bookId);
+      setLruMapItem(state.mjbBookCache, bookId, ramHit, 6);
+      return Promise.resolve(ramHit);
+    }
+    if (mjbBookPendingLoads[bookId]) return mjbBookPendingLoads[bookId];
+
+    var meta = state.mjbBooksById[bookId];
+    var p;
+    if (meta && meta.pack) {
+      p = loadBookFromPack(meta).catch(function (packErr) {
+        if (meta.pack === "fatawa_fiqh") return loadMjbLegacyFullBook(bookId);
+        throw packErr;
+      });
+    } else {
+      p = loadMjbLegacyFullBook(bookId);
+    }
+    p = p.then(function (data) {
+      delete mjbBookPendingLoads[bookId];
+      setLruMapItem(state.mjbBookCache, bookId, data, 6);
+      return data;
+    }).catch(function (err) {
+      delete mjbBookPendingLoads[bookId];
+      throw err;
+    });
 
     mjbBookPendingLoads[bookId] = p;
     return p;
@@ -9243,8 +9933,12 @@ html[data-theme="dark"] {
       renderMjbBookPage(state.qaModalState.page || 1);
     }).catch(function () {
       if (!document.getElementById("qaModal").classList.contains("open")) return;
+      var errMeta = state.mjbBooksById[mjbBookId];
+      var errPackHint = (errMeta && errMeta.pack && errMeta.pack !== "fatawa_fiqh")
+        ? ("متعلقہ پیک («" + getPackTitle(errMeta.pack) + "») ڈاؤن لوڈ کریں یا ")
+        : "";
       document.getElementById("mjbPageBody").innerHTML =
-        "<div class=\"empty-state\">یونیکوڈ کتاب کا ڈیٹا لوڈ نہیں ہو سکا۔ انٹرنیٹ یا مقامی فولڈر چیک کریں۔</div>";
+        "<div class=\"empty-state\">یونیکوڈ کتاب کا ڈیٹا لوڈ نہیں ہو سکا۔ " + escapeHtml(errPackHint) + "انٹرنیٹ یا مقامی فولڈر چیک کریں۔</div>";
     });
   }
 
@@ -10456,6 +11150,8 @@ html[data-theme="dark"] {
     }
     if (id === "booksModal") {
       setActiveMobileTab("books");
+      populateBookPackFilter();
+      ensureLibraryCatalogLoaded();
       setTimeout(function () {
         var bSearch = document.getElementById("bookDirSearch");
         if (bSearch && window.innerWidth > 780) bSearch.focus();
@@ -10470,6 +11166,8 @@ html[data-theme="dark"] {
       setActiveMobileTab("tools");
     } else if (id === "settingsModal") {
       setActiveMobileTab("settings");
+      syncUnicodeBaseInput();
+      renderUnicodePackManager();
     }
   }
 
@@ -10520,6 +11218,8 @@ html[data-theme="dark"] {
     var sortMode = document.getElementById("bookSortSelect").value;
     var srcFilterEl = document.getElementById("bookSourceFilter");
     var srcFilter = srcFilterEl ? srcFilterEl.value : "all";
+    var packFilterEl = document.getElementById("bookPackFilter");
+    var packFilter = packFilterEl ? (packFilterEl.value || "all") : "all";
     var catFilter = state.activeBookCat || "all";
     var listEl = document.getElementById("booksDirList");
     listEl.innerHTML = "";
@@ -10539,8 +11239,10 @@ html[data-theme="dark"] {
       if (srcFilter === "pdf" && !bk.pdf) continue;
       if (srcFilter === "unicode" && bk.pdf) continue;
       if (srcFilter === "qa" && !(bk.qaCount > 0)) continue;
+      if (packFilter === "none" && bk.mjbPack) continue;
+      if (packFilter !== "all" && packFilter !== "none" && bk.mjbPack !== packFilter) continue;
       if (query) {
-        var hay = normalizeText((bk.title + " " + (bk.author || "")).toLowerCase(), true) + " " + (bk.pdf || "").toLowerCase() + " " + (bk.mjbId || "");
+        var hay = normalizeText((bk.title + " " + (bk.author || "") + " " + (bk.mjbCategory || "")).toLowerCase(), true) + " " + (bk.pdf || "").toLowerCase() + " " + (bk.mjbId || "");
         if (hay.indexOf(query) === -1) continue;
       }
       matched++;
@@ -10600,6 +11302,7 @@ html[data-theme="dark"] {
     titleEl.textContent = book.title;
     metaEl.textContent = (book.pdf ? book.pdf + " • " : "صرف یونیکوڈ • ") +
       (book.author ? book.author + " • " : "") +
+      (book.mjbPack ? "پیک: " + getPackTitle(book.mjbPack) + " • " : "") +
       book.entries.length + " اندراجات" +
       (book.qaCount > 0 ? " (" + book.qaCount + " سوال و جواب)" : "");
 
@@ -10643,7 +11346,7 @@ html[data-theme="dark"] {
     });
 
     listEl.innerHTML = "";
-    if (sorted.length === 0 && book.mjbId) {
+    if (sorted.length === 0 && book.mjbId && book.hasText) {
       var emptyDiv = document.createElement("div");
       emptyDiv.style.padding = "16px";
       emptyDiv.style.textAlign = "center";
@@ -10658,6 +11361,36 @@ html[data-theme="dark"] {
       };
       emptyDiv.appendChild(readNowBtn);
       listEl.appendChild(emptyDiv);
+      return;
+    }
+    if (sorted.length === 0 && book.pdf && (!book.mjbId || !book.hasText)) {
+      var libDiv = document.createElement("div");
+      libDiv.style.padding = "16px";
+      libDiv.style.textAlign = "center";
+      libDiv.innerHTML = "<div style=\"color:var(--muted);margin-bottom:10px;\">اس کتاب کا اشاریہ یا یونیکوڈ متن دستیاب نہیں۔ PDF براہِ راست کھولیں۔</div>";
+      var libPdfBtn = document.createElement("button");
+      libPdfBtn.type = "button";
+      libPdfBtn.className = "btn btn-sm primary";
+      libPdfBtn.textContent = "PDF کھولیں";
+      libPdfBtn.onclick = function () {
+        closeModal("booksModal");
+        openPdfModalForRecord({
+          id: 910000 + book.id,
+          raw: book.title + " صفحہ: 1",
+          topic: book.title,
+          page: 1,
+          href: "../PDF/" + book.pdf + "#page=1",
+          bookIdx: book.id,
+          bookKey: book.pdf,
+          bookTitle: book.title
+        });
+      };
+      libDiv.appendChild(libPdfBtn);
+      listEl.appendChild(libDiv);
+      return;
+    }
+    if (sorted.length === 0) {
+      listEl.innerHTML = "<div style=\"padding:16px;text-align:center;color:var(--muted);\">اس کتاب کا کوئی اشاریہ یا متن دستیاب نہیں۔</div>";
       return;
     }
 
@@ -12770,6 +13503,8 @@ html[data-theme="dark"] {
     document.getElementById("bookDirSearch").addEventListener("input", renderBooksDirectory);
     document.getElementById("bookSortSelect").addEventListener("change", renderBooksDirectory);
     document.getElementById("bookSourceFilter").addEventListener("change", renderBooksDirectory);
+    var bookPackFilterEl = document.getElementById("bookPackFilter");
+    if (bookPackFilterEl) bookPackFilterEl.addEventListener("change", renderBooksDirectory);
     document.getElementById("tocTypeFilter").addEventListener("change", function () {
       if (state.activeTocBookIdx >= 0) renderBookToc(state.activeTocBookIdx, state.activeTocPage);
     });
@@ -13348,10 +14083,44 @@ html[data-theme="dark"] {
       mjbBookStore.clear().then(function () {
         state.qaBookCache.clear();
         state.mjbBookCache.clear();
+        state.mjbPackChunkCache.clear();
+        state.packChunks = Object.create(null);
+        state.packLoaded = Object.create(null);
+        mjbPackChunkPending = Object.create(null);
         mjbQaLoadPromise = null;
+        renderUnicodePackManager();
         updateDbInfoBox();
         showToast("سوال و جواب کیش صاف ہو گیا");
       }).catch(function () {});
+    });
+
+    var refreshPacksStateBtn = document.getElementById("refreshPacksStateBtn");
+    if (refreshPacksStateBtn) refreshPacksStateBtn.addEventListener("click", function () {
+      refreshUnicodePackState().then(function () {
+        showToast("پیک صورتحال تازہ ہو گئی");
+      });
+    });
+    var clearPacksCacheBtn = document.getElementById("clearPacksCacheBtn");
+    if (clearPacksCacheBtn) clearPacksCacheBtn.addEventListener("click", function () {
+      if (confirm("کیا آپ ڈاؤن لوڈ شدہ تمام یونیکوڈ پیک حصے مقامی کیش سے حذف کرنا چاہتے ہیں؟")) {
+        clearUnicodePacksCache();
+      }
+    });
+    var importPackFilesInput = document.getElementById("importPackFilesInput");
+    if (importPackFilesInput) importPackFilesInput.addEventListener("change", function (ev) {
+      if (ev.target.files && ev.target.files.length) {
+        importPackChunkFiles(ev.target.files);
+      }
+      ev.target.value = "";
+    });
+    var saveUnicodeBaseBtn = document.getElementById("saveUnicodeBaseBtn");
+    if (saveUnicodeBaseBtn) saveUnicodeBaseBtn.addEventListener("click", function () {
+      var val = document.getElementById("unicodeBaseInput").value.trim();
+      if (val) localStorage.setItem("maktab_unicode_base", val);
+      else localStorage.removeItem("maktab_unicode_base");
+      state.packErrors = Object.create(null);
+      renderUnicodePackManager();
+      showToast(val ? "پیک ڈاؤن لوڈ بیس URL محفوظ ہو گیا" : "ڈیفالٹ پیک بیس بحال ہو گیا");
     });
 
     document.getElementById("customQaJsonInput").addEventListener("change", function (ev) {
@@ -14194,7 +14963,7 @@ html[data-theme="dark"] {
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register("sw.js?v=13", { scope: "./" }).then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=14", { scope: "./" }).then(function (reg) {
         reg.update();
       }).catch(function () {});
     }

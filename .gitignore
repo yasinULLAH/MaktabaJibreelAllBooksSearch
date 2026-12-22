@@ -2,6 +2,10 @@
 All.AM
 dataRef.AM
 
+# Python
+__pycache__/
+*.pyc
+
 # OS / editor
 .DS_Store
 Thumbs.db
