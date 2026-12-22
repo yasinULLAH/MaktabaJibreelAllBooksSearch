@@ -1,5 +1,5 @@
-# 🕋 Maktabatullah — Fatawa & Fiqh Search Engine
-# مکتبۃ اللہ — فتاویٰ و فقہ سرچ انجن
+# 🕋 Maktabatullah — All Books Search
+# مکتبۃ اللہ — تمام کتب و فتاویٰ تلاش
 
 **Author | مصنف:** Yasin Ullah (Pakistani | پاکستانی) 👤
 
