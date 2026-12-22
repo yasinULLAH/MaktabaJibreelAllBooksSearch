@@ -4596,8 +4596,17 @@ html[data-theme="dark"] {
 
   var DATA_SOURCES = [
     { file: "data.AM", label: "data.AM — فتاویٰ و فقہ (اصلی)" },
-    { file: "dataRef.AM", label: "dataRef.AM — تمام کتب و صفحات (جامع)", url: "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/dataRef.AM" },
-    { file: "All.AM", label: "All.AM — تمام (پرانا)", url: "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/All.AM" },
+    { file: "dataRef.AM", label: "dataRef.AM — تمام کتب و صفحات (جامع)", chunks: [
+      "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/dataRef.AM.part1",
+      "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/dataRef.AM.part2",
+      "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/dataRef.AM.part3",
+      "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/dataRef.AM.part4"
+    ] },
+    { file: "All.AM", label: "All.AM — تمام (پرانا)", chunks: [
+      "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/All.AM.part1",
+      "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/All.AM.part2",
+      "https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/download/data-v1/All.AM.part3"
+    ] },
     { file: "Aslah.AM", label: "Aslah.AM — اصلاح" },
     { file: "aqaid.AM", label: "aqaid.AM — عقائد" },
     { file: "arabi.AM", label: "arabi.AM — عربی" },
@@ -10226,6 +10235,20 @@ html[data-theme="dark"] {
     });
     if (!valid.length) valid = ["data.AM"];
 
+    // Expand sources that are stored as multiple downloadable chunks.
+    var jobs = [];
+    valid.forEach(function (file) {
+      var srcObj = DATA_SOURCES.filter(function (s) { return s.file === file; })[0] || {};
+      if (Array.isArray(srcObj.chunks) && srcObj.chunks.length) {
+        srcObj.chunks.forEach(function (url, i) {
+          jobs.push({ file: file, url: url, part: i + 1, totalParts: srcObj.chunks.length });
+        });
+      } else {
+        jobs.push({ file: file, url: srcObj.url || file, part: 1, totalParts: 1 });
+      }
+    });
+    if (!jobs.length) jobs = [{ file: "data.AM", url: "data.AM", part: 1, totalParts: 1 }];
+
     var combined = "";
     var idx = 0;
     var completedBytes = 0;
@@ -10233,7 +10256,7 @@ html[data-theme="dark"] {
     var lastLoaded = 0;
     var lastTotal = 0;
     function loadNext() {
-      if (idx >= valid.length) {
+      if (idx >= jobs.length) {
         state.isLoading = false;
         if (!combined.trim()) {
           renderLoadFailure("منتخب .AM فائلیں خالی موصول ہوئیں۔");
@@ -10247,15 +10270,15 @@ html[data-theme="dark"] {
         }, 30);
         return;
       }
-      var file = valid[idx];
-      var srcObj = DATA_SOURCES.filter(function (s) { return s.file === file; })[0] || {};
-      var fileUrl = srcObj.url || file;
+      var job = jobs[idx];
+      var file = job.file;
+      var fileUrl = job.url;
       lastLoaded = 0;
       lastTotal = 0;
-      var basePct = Math.round((idx / valid.length) * 100);
+      var basePct = Math.round((idx / jobs.length) * 100);
       updateLoadProgress(basePct, completedBytes, completedTotal > 0 ? completedTotal : 0);
       var loadTitleEl = document.getElementById("loadTitle");
-      if (loadTitleEl) loadTitleEl.textContent = file + " لوڈ ہو رہا ہے (" + (idx + 1) + "/" + valid.length + ")";
+      if (loadTitleEl) loadTitleEl.textContent = file + (job.totalParts > 1 ? (" (part " + job.part + "/" + job.totalParts + ")") : "") + " لوڈ ہو رہا ہے (" + (idx + 1) + "/" + jobs.length + ")";
       var xhr = new window.XMLHttpRequest();
       xhr.open("GET", fileUrl, true);
       if (xhr.overrideMimeType) xhr.overrideMimeType("text/plain; charset=utf-8");
@@ -10263,7 +10286,7 @@ html[data-theme="dark"] {
         lastLoaded = evt.loaded || 0;
         lastTotal = (evt.lengthComputable && evt.total > 0) ? evt.total : 0;
         var filePct = lastTotal > 0 ? (lastLoaded / lastTotal) : 0;
-        var overall = Math.round(((idx + filePct) / valid.length) * 100);
+        var overall = Math.round(((idx + filePct) / jobs.length) * 100);
         updateLoadProgress(Math.min(99, overall), completedBytes + lastLoaded, completedTotal + (lastTotal > 0 ? lastTotal : 0));
       }, false);
       xhr.addEventListener("load", function () {
