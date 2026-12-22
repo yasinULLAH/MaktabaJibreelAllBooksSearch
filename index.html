@@ -1156,14 +1156,18 @@ select.ctrl-select:focus {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
   min-height: 0;
   max-height: none;
+  overflow: hidden;
 }
 
 .books-scroll,
 .toc-list {
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1171,8 +1175,10 @@ select.ctrl-select:focus {
 }
 
 .book-item {
-  padding: 9px 11px;
-  border-radius: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   cursor: pointer;
@@ -1182,13 +1188,58 @@ select.ctrl-select:focus {
   color: var(--text);
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.book-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+}
+
+.book-item-title {
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.book-item-sub {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-item-sub-file {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: var(--muted);
+  direction: ltr;
+  text-align: right;
+}
+
+.book-item-sub-uni {
+  font-size: 0.76rem;
+  color: var(--accent);
+}
+
+.book-item .count-tag {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  min-width: 34px;
+  margin-top: 1px;
+  text-align: center;
 }
 
 .book-item:hover {
   background: var(--surface-hover);
   border-color: var(--border-strong);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
 }
 
 .book-item.active {
@@ -1203,10 +1254,22 @@ select.ctrl-select:focus {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   padding: 8px 10px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+.toc-row > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.toc-row > .btn {
+  flex: 0 0 auto;
 }
 
 .toc-row.highlight-page {
@@ -2437,12 +2500,55 @@ body.modal-open {
   }
   .books-split {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
+  }
+  .books-split.has-toc {
+    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .books-split:not(.has-toc) .toc-pane {
+    display: none;
   }
   .books-list-pane,
   .toc-pane {
     max-height: none;
+  }
+  .modal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal-header h3 {
+    font-size: 1rem;
+    min-width: 0;
+  }
+  .book-cat-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .book-cat-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .book-cat-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  #booksModal .modal-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #booksModal .modal-header h3 {
+    width: 100%;
+    font-size: 1rem;
+  }
+  #booksModal .modal-header > div {
+    width: 100%;
+  }
+  #booksModal .modal-header .ctrl-select {
+    flex: 1 1 140px;
+    min-width: 0;
   }
   .pdf-viewer-layout {
     flex-direction: column;
@@ -11274,14 +11380,14 @@ html[data-theme="dark"] {
         btn.title = "اس کتاب کے تمام ابواب اور عنوانات دائیں طرف دیکھیں";
         var subLine = "";
         if (bookObj.pdf) {
-          subLine = "<div style=\"font-family:var(--font-ui);font-size:0.72rem;color:var(--muted);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;\">" +
+          subLine = "<div class=\"book-item-sub book-item-sub-file\">" +
             escapeHtml(bookObj.pdf) + (bookObj.qaCount > 0 ? " • Q&amp;A: " + bookObj.qaCount : "") + "</div>";
         } else {
-          subLine = "<div style=\"font-size:0.76rem;color:var(--accent);\">یونیکوڈ کتاب" +
+          subLine = "<div class=\"book-item-sub book-item-sub-uni\">یونیکوڈ کتاب" +
             (bookObj.qaCount > 0 ? " • سوال و جواب: " + bookObj.qaCount : "") +
             (bookObj.author ? " • " + escapeHtml(bookObj.author) : "") + "</div>";
         }
-        btn.innerHTML = "<div style=\"min-width:0;text-align:right;\"><div>" + escapeHtml(bookObj.title) + "</div>" + subLine +
+        btn.innerHTML = "<div class=\"book-item-main\"><div class=\"book-item-title\">" + escapeHtml(bookObj.title) + "</div>" + subLine +
           "</div><span class=\"count-tag\">" + (bookObj.entries.length || bookObj.pageCount || 0) + "</span>";
         btn.addEventListener("click", function () {
           renderBookToc(bookObj.id, 0);
@@ -11309,6 +11415,7 @@ html[data-theme="dark"] {
     var uniBtn = document.getElementById("openBookUnicodeBtn");
     var tocTypeEl = document.getElementById("tocTypeFilter");
     var listEl = document.getElementById("tocEntriesList");
+    var tocSplitEl = document.querySelector("#booksModal .books-split");
 
     if (!book) {
       titleEl.textContent = "کوئی کتاب منتخب کریں";
@@ -11317,9 +11424,11 @@ html[data-theme="dark"] {
       if (uniBtn) uniBtn.style.display = "none";
       if (tocTypeEl) tocTypeEl.style.display = "none";
       listEl.innerHTML = "";
+      if (tocSplitEl) tocSplitEl.classList.remove("has-toc");
       return;
     }
 
+    if (tocSplitEl) tocSplitEl.classList.add("has-toc");
     titleEl.textContent = book.title;
     metaEl.textContent = (book.pdf ? book.pdf + " • " : "صرف یونیکوڈ • ") +
       (book.author ? book.author + " • " : "") +
@@ -14984,7 +15093,7 @@ html[data-theme="dark"] {
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register("sw.js?v=14", { scope: "./" }).then(function (reg) {
+      navigator.serviceWorker.register("sw.js?v=15", { scope: "./" }).then(function (reg) {
         reg.update();
       }).catch(function () {});
     }
