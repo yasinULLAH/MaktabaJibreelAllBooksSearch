@@ -3,11 +3,11 @@
 
 **Author | مصنف:** Yasin Ullah (Pakistani | پاکستانی) 👤
 
-[![GitHub last commit](https://img.shields.io/github/last-commit/yasinULLAH/fatawa-and-fiqh?style=flat-square)](https://github.com/yasinULLAH/fatawa-and-fiqh)
-[![Repo Size](https://img.shields.io/github/repo-size/yasinULLAH/fatawa-and-fiqh?style=flat-square)](https://github.com/yasinULLAH/fatawa-and-fiqh)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/yasinULLAH/fatawa-and-fiqh/blob/main/LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/yasinULLAH/fatawa-and-fiqh?style=flat-square&label=release)](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest)
-[![Build APK & EXE](https://github.com/yasinULLAH/fatawa-and-fiqh/actions/workflows/build-release.yml/badge.svg)](https://github.com/yasinULLAH/fatawa-and-fiqh/actions/workflows/build-release.yml)
+[![GitHub last commit](https://img.shields.io/github/last-commit/yasinULLAH/MaktabaJibreelAllBooksSearch?style=flat-square)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch)
+[![Repo Size](https://img.shields.io/github/repo-size/yasinULLAH/MaktabaJibreelAllBooksSearch?style=flat-square)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/blob/main/LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/yasinULLAH/MaktabaJibreelAllBooksSearch?style=flat-square&label=release)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest)
+[![Build APK & EXE](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/actions/workflows/build-release.yml/badge.svg)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/actions/workflows/build-release.yml)
 
 > **Maktabatullah** is a fast, offline-first research engine for Islamic Fatawa, Fiqh, Tafsir and Lughat. It indexes **221,900 topics from 620 classical volumes** and finds them in milliseconds with Urdu regex-style operators, automatic synonym expansion (including inflections and shared synonym chains), diacritic-insensitive matching, English/Roman-Urdu query translation with typo correction, and smart "did you mean" alternatives when results are few - plus a complete book directory, PDF page jumping, bookmarks with notes, and export/print.
 >
@@ -25,7 +25,7 @@
 - 📴 **Truly offline** — the full index is bundled inside the APK/EXE; the PWA caches it after the first load.
 - 🎨 **Comfortable reading** — light/sepia/dark themes, four font families, 15–28 px text, and a responsive mobile tab bar.
 
-**Tech stack | ٹیک اسٹیک:** Vanilla JavaScript · jQuery · localForage · Service Worker / PWA · Capacitor 7 (Android) · Electron 40 + electron-builder (Windows) · GitHub Actions CI/CD.
+**Tech stack | ٹیک اسٹیک:** Vanilla JavaScript · jQuery · localForage · Service Worker / PWA · Pure Android SDK WebView (dual-flavor: `bundled` + `live`) · Electron 33 + electron-builder (Windows portable) · GitHub Actions CI/CD.
 
 > 📚 **Documentation set | دستاویزات:**
 > - `README.md` — this complete technical + user documentation (English + Urdu)
@@ -38,33 +38,35 @@
 
 ## 📥 Download & Install | ڈاؤن لوڈ اور انسٹال
 
-**Latest release | تازہ ترین ریلیز:** [github.com/yasinULLAH/fatawa-and-fiqh/releases/latest](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest)
+**Latest release | تازہ ترین ریلیز:** [github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest)
 
 | Platform | Direct download | What you get |
 |---|---|---|
-| 🤖 **Android APK** | **[⬇️ Maktabatullah-Android.apk](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Android.apk)** | Fullscreen installable app, Android 6.0+, offline index bundled |
-| 🪟 **Windows 10/11** | **[⬇️ Maktabatullah-Windows-Portable.exe](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Windows-Portable.exe)** | Single portable EXE, no install, no admin rights, starts fullscreen |
-| 🌐 **Web / PWA** | [yasinullah.github.io/fatawa-and-fiqh](https://yasinullah.github.io/fatawa-and-fiqh/) | Install from the browser (first load needs internet) |
-| 📚 **Book page images (backup)** | **[⬇️ images-backup-v1](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/tag/images-backup-v1)** | One zip per book with the pre-rendered page JPGs — 620 books, ~34.3 GB total. Full index: [manifest.json](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/download/images-backup-v1/manifest.json) |
+| 🤖 **Android Live APK (Recommended)** | **[⬇️ Maktabatullah-live.apk](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-live.apk)** | Install once and forget; needs internet only for the first launch, then works offline and updates itself from GitHub Pages. |
+| 🤖 **Android Offline APK** | **[⬇️ Releases (Maktabatullah-v&lt;ver&gt;-offline.apk)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest)** | Full app + all `.AM` indexes + `drive_pages_map.js` + Unicode catalog inside the APK. Works with zero internet from the very first launch (airplane mode). Install newer versions over the old one to update (your data is kept). |
+| 🪟 **Windows 10/11 Portable EXE** | **[⬇️ Maktabatullah-portable.exe](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-portable.exe)** | Single portable EXE for Windows, no install, runs from USB, starts fullscreen, works offline. |
+| 🌐 **Web / PWA** | [yasinullah.github.io/MaktabaJibreelAllBooksSearch](https://yasinullah.github.io/MaktabaJibreelAllBooksSearch/) | Install from the browser (first load needs internet; auto-updates via Service Worker). |
+| 🔐 **SHA-256 Checksums** | **[⬇️ SHA256SUMS.txt](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/SHA256SUMS.txt)** | Verification hashes for all release binaries. |
 
-> **Page image mirror | صفحہ تصاویر:** Every book's rendered pages are backed up as `BOOK_FOLDER.zip` (inside: `BOOK_FOLDER/Page_0001.jpg …`). Direct link pattern: `https://github.com/yasinULLAH/fatawa-and-fiqh/releases/download/images-backup-v1/<BOOK_FOLDER>.zip` — e.g. [AAJ_KA_SABAQ.zip](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/download/images-backup-v1/AAJ_KA_SABAQ.zip). The app itself still loads pages from Google Drive; this release is the public backup.
+> **Live vs Offline APK | لائیو بمقابلہ آف لائن APK:** The **Live APK** is the recommended daily driver (self-updating via PWA). The **Offline APK** is for frozen/archived deployments or devices that will never see internet. Both APK variants are signed with the same permanent keystore, so each updates cleanly over its own older versions. Because the Live APK uses a separate Android package ID (`com.maktabatullah.allbooks.live`), both can live side by side on the same phone — **their saved data is NOT shared** between variants. Use **Settings → Backup/Restore** (JSON export/import) to move bookmarks and preferences if you switch variants.
 
-> Both installers are built automatically by **GitHub Actions** on every push to `main`. The version (`vX.Y.Z`) increments automatically, the Android `versionCode` is the workflow run number, and every release ships SHA-256 checksums. Build definition: [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml).
+> **Automated builds:** All installers are built automatically by **GitHub Actions** on every push to `main`. The version (`vX.Y.Z`) increments automatically, the Android `versionCode` is the workflow run number, and every release verifies `zipalign` + `apksigner` SHA-256 certificate digest and attaches `SHA256SUMS.txt`. The Live APK is reused across releases when the Android shell/icons do not change. Build definition: [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml).
 
 **Android — install | اینڈرائیڈ:**
-1. Download the APK on your phone and open it.
+1. Download either the **Live APK** (recommended) or the **Offline APK** on your phone and open it.
 2. If Android asks, allow **Install unknown apps** for your browser or file manager.
-3. Install and open **Maktabatullah** — the 41.6 MB index is already inside the APK, so it works with **no internet** from the first second.
+3. **Play Protect / OEM Installer tip:** If an OEM phone installer (e.g. Infinix XOS) hangs on *"Installing..."* for a valid V2/V3-signed APK, temporarily turn off **Google Play Protect** during installation, then re-enable it.
+4. **Live APK updates:** GitHub Pages caches assets for roughly 10 minutes. If a new update does not appear immediately, fully close and reopen the app once.
 
 **Windows — run | ونڈوز:**
-1. Download the portable EXE and double-click it (nothing is installed, no admin rights needed).
+1. Download `Maktabatullah-portable.exe` and double-click it (nothing is installed, no admin rights needed, works from a USB stick).
 2. The build is unsigned, so SmartScreen may warn: choose **More info → Run anyway**.
-3. `F11` toggles fullscreen, `Esc` leaves fullscreen.
-4. Optional offline PDFs: create a folder named `PDF` **next to the EXE** and put your book PDFs inside it (file names must match the index). The desktop app serves them automatically.
+3. `F11` toggles fullscreen.
+4. Optional offline files: place a `PDF/` folder (and/or optional `unicode_data/packs/` folder) **next to the EXE** — the desktop app serves them automatically.
 
-**Offline & PDFs | آف لائن اور PDFs:** The complete search index (221,900 topics / 620 books) is bundled in both builds — search, books directory, bookmarks, notes, glossary and calculator work with zero internet. **The PDF books themselves are not included** for copyright reasons; page viewing needs the matching PDFs on your device (a `PDF` folder next to the EXE on Windows, or attach a local folder from Settings where the platform's folder picker supports it). YouTube-linked entries need internet.
+**Offline data note | آف لائن ڈیٹا:** All `.AM` search indexes (`dataRef.AM`, `All.AM`, `data.AM`, and 15 category `.AM` files), `drive_pages_map.js`, and `unicode_data/catalog.js` / `library.js` are bundled inside both the Offline APK and the Portable EXE. The optional ~2.4 GB full-text `unicode_data/packs/` chunks are kept outside installers to keep downloads fast and phone-friendly; they remain available on GitHub Pages or via local pack import in Settings. **The copyrighted PDF books themselves are not included.**
 
-**Updates | اپ ڈیٹ:** Install the new APK over the old one (same signing key, bookmarks are kept) or replace the EXE. Every release lists its changes and direct download links.
+**Updates | اپ ڈیٹ:** Live APK updates automatically; Offline APK installs directly over the old version (same signing key, bookmarks kept); Windows EXE simply replaces the old file.
 
 ---
 
@@ -783,17 +785,22 @@ Any page can be linked with `index.html?q=YOUR_QUERY` (URL-encode Urdu). The app
 
 The repository ships a CI pipeline (`.github/workflows/build-release.yml`) that runs on **every push to `main`**:
 
-1. **Version** — the next `vMAJOR.MINOR.PATCH` is computed from the latest Git tag (or supplied with `workflow_dispatch`). The Android `versionCode` is the workflow run number.
-2. **Android job** (Ubuntu) — installs JDK 21 + Android SDK, stages the runtime files, generates the Capacitor project, injects the version and release signing key, patches immersive fullscreen, builds and verifies the APK, and confirms `assets/public/data.AM` is inside it.
-3. **Windows job** (`windows-latest`) — stages the same files, wraps them in Electron, and builds a single portable EXE with `data.AM` bundled as an extra resource.
-4. **Release job** — downloads both artifacts, writes `SHA256SUMS.txt`, generates bilingual release notes (download table, changelog since the previous tag, install steps), and publishes a GitHub Release with both installers.
+1. **Version** — the next `vMAJOR.MINOR.PATCH` is computed from the latest semantic Git tag (or supplied with `workflow_dispatch`). The Android `versionCode` is the workflow run number.
+2. **Android job** (Ubuntu, JDK 17, Gradle 8.7, Android SDK 34) — builds a pure Android SDK dual-flavor WebView project (`android/`) with **empty `dependencies {}`**:
+   - `bundled` flavor (`com.maktabatullah.allbooks`): stages all `.AM` files + `drive_pages_map.js` + Unicode catalog into `android/app/src/bundled/assets/` and loads via `https://appassets.androidplatform.net/assets/index.html` (never `file://`).
+   - `live` flavor (`com.maktabatullah.allbooks.live`): thin self-updating shell pointing at `https://yasinullah.github.io/MaktabaJibreelAllBooksSearch/index.html`. Reused across releases when `android/` and icons do not change.
+   - Both APKs are signed with the same permanent V1/V2/V3 release keystore and verified with `zipalign -c 4`, `apksigner verify --verbose --print-certs`, and SHA-256 digest comparison against `KEYSTORE_SHA256`.
+3. **Windows job** (`windows-latest`) — stages the same offline assets and builds `Maktabatullah-portable.exe` using Electron 33 + `electron-builder`.
+4. **Release job** — writes `SHA256SUMS.txt`, publishes bilingual release notes with download table and changelog, and bumps `version.json` + `sw.js` `CACHE_NAME` with `[skip ci]`.
 
-Download links always point at the latest release, so the README and client handbook never need editing for a new version:
+Stable direct download links:
 
-- APK → `https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Android.apk`
-- EXE → `https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Windows-Portable.exe`
+- Live APK (recommended) → `https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-live.apk`
+- Offline APK (versioned) → `https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest` (`Maktabatullah-v<version>-offline.apk`)
+- Windows Portable EXE → `https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-portable.exe`
+- Checksums → `https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/SHA256SUMS.txt`
 
-Signing: the release APK is signed with a keystore stored only in repository secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Keeping the same key means new APKs install over old ones without uninstalling. If the secrets are absent, the workflow falls back to a debug APK so the build still succeeds.
+Signing: both APKs are signed with a permanent RSA 2048 keystore stored only in repository secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Because `.live` has a separate package ID, both APKs can coexist on the same phone and do not share saved data.
 
 > Nothing is compiled on your own computer — GitHub's runners do all the work, which keeps the local disk and CPU free.
 

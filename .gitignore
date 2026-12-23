@@ -1,15 +1,26 @@
-# Large data files hosted via GitHub Releases (see README)
 All.AM
 dataRef.AM
 
-# Python
 __pycache__/
 *.pyc
 
-# OS / editor
 .DS_Store
 Thumbs.db
 *.log
 
-# Temp
 inline_check.js
+
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/bundled/assets/
+android/local.properties
+*.keystore
+*.jks
+
+desktop/node_modules/
+desktop/dist/
+desktop/web/
+*.apk
+*.exe
+SHA256SUMS.txt

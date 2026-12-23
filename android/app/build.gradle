@@ -1,0 +1,93 @@
+plugins {
+    id "com.android.application"
+}
+
+def vc = (System.getenv("APP_VERSION_CODE") ?: "1").toInteger()
+def vn = System.getenv("APP_VERSION_NAME") ?: "1.0.0"
+
+def ksFile = System.getenv("KEYSTORE_FILE")
+def ksPass = System.getenv("KEYSTORE_PASSWORD")
+def kAlias = System.getenv("KEY_ALIAS")
+def kPass = System.getenv("KEY_PASSWORD")
+def hasReleaseKey = ksFile && new File(ksFile).exists() && ksPass && kAlias && kPass
+
+android {
+    namespace "com.maktabatullah.allbooks"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.maktabatullah.allbooks"
+        minSdk 24
+        targetSdk 34
+        versionCode vc
+        versionName vn
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    flavorDimensions "mode"
+    productFlavors {
+        bundled {
+            dimension "mode"
+            applicationIdSuffix ""
+            manifestPlaceholders = [appLabel: "Maktabatullah"]
+            buildConfigField "String", "START_URL", "\"https://appassets.androidplatform.net/assets/index.html\""
+            buildConfigField "boolean", "IS_BUNDLED", "true"
+        }
+        live {
+            dimension "mode"
+            applicationIdSuffix ".live"
+            manifestPlaceholders = [appLabel: "Maktabatullah Live"]
+            buildConfigField "String", "START_URL", "\"https://yasinullah.github.io/MaktabaJibreelAllBooksSearch/index.html\""
+            buildConfigField "boolean", "IS_BUNDLED", "false"
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(ksFile)
+                storePassword ksPass
+                keyAlias kAlias
+                keyPassword kPass
+            }
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseKey) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
+}
+
+dependencies {
+}

@@ -32,21 +32,21 @@
 
 | Deliverable | Direct link | Notes |
 |---|---|---|
-| 🤖 **Android APK** | [Maktabatullah-Android.apk](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Android.apk) | Immersive fullscreen, Android 6.0+, `data.AM` bundled inside the APK |
-| 🪟 **Windows portable EXE** | [Maktabatullah-Windows-Portable.exe](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Windows-Portable.exe) | Single file, no installer, no admin rights, starts fullscreen |
-| 🏷️ **Latest release** | [Releases page](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest) | Version, changelog, SHA-256 checksums |
+| 🤖 **Android Live APK (Recommended)** | [Maktabatullah-live.apk](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-live.apk) | Thin self-updating shell pointing at GitHub Pages PWA; reused when Android shell is unchanged |
+| 🤖 **Android Offline APK** | [Latest release (`Maktabatullah-v<ver>-offline.apk`)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest) | Pure Android SDK WebView, immersive fullscreen, all `.AM` indexes + `drive_pages_map.js` + Unicode catalog bundled via `https://appassets.androidplatform.net/` |
+| 🪟 **Windows portable EXE** | [Maktabatullah-portable.exe](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-portable.exe) | Single offline portable file, no installer, starts fullscreen (`F11` toggles) |
+| 🌐 **Web / PWA** | [yasinullah.github.io/MaktabaJibreelAllBooksSearch](https://yasinullah.github.io/MaktabaJibreelAllBooksSearch/) | Auto-updating PWA |
+| 🏷️ **Latest release** | [Releases page](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest) | Version, changelog, `SHA256SUMS.txt` |
 | ⚙️ **Build workflow** | [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml) | Runs on every push to `main` |
 
 **How the pipeline works**
 
-1. **Versioning** — the next semantic version is derived from the newest `v*` tag (`v1.0.0` → `v1.0.1` …). A manual run can override it. Android `versionCode` = workflow run number.
-2. **Android** — Ubuntu runner: JDK 21 + Android SDK 35, Capacitor 7 project generated on the fly, version/signing injected, `MainActivity` patched for immersive sticky fullscreen, `largeHeap` enabled, APK built and verified (`assets/public/data.AM` must exist).
-3. **Windows** — `windows-latest`: Electron 40 + electron-builder `portable` target. The app is served from a loopback-only HTTP server so XHR, the service worker and PDF iframes work exactly like the website; a `PDF` folder next to the EXE is served automatically.
-4. **Release** — both artifacts are downloaded, hashed (`SHA256SUMS.txt`), and published with bilingual notes containing a download table, changelog since the previous tag, install instructions and verification steps.
+1. **Versioning** — the next semantic version is derived from the newest `vX.Y.Z` tag (`v1.0.0` → `v1.0.1` …). Android `versionCode` = workflow run number.
+2. **Android** — Ubuntu runner: JDK 17 + Gradle 8.7 + Android SDK 34, pure Android SDK dual-flavor project (`bundled` + `live`, empty `dependencies {}`), V1/V2/V3 release signing, verified with `zipalign -c 4`, `apksigner verify --verbose --print-certs`, and SHA-256 digest check.
+3. **Windows** — `windows-latest`: Electron 33 + `electron-builder` `portable` target serving bundled offline assets from a loopback-only HTTP server; optional `PDF/` and `unicode_data/packs/` folders next to the EXE are served automatically.
+4. **Release** — publishes both APKs, `Maktabatullah-portable.exe`, `SHA256SUMS.txt`, bilingual notes, and bumps `version.json` + `sw.js` `CACHE_NAME`.
 
-**Signing:** the APK is signed with a keystore kept only in repository secrets, so future APKs update over older installs and keep user bookmarks. Missing secrets → automatic debug-APK fallback.
-
-**Offline behaviour:** both installers bundle the full 41.6 MB `data.AM`, so search and every app module work with no internet. The copyrighted PDF books are **not** bundled; page viewing requires the matching PDFs on the device.
+**Signing:** both APKs are signed with the same permanent RSA 2048 keystore stored only in repository secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), so each variant updates cleanly over its own older versions. Because `live` uses package ID `com.maktabatullah.allbooks.live`, both APKs can coexist side by side and their saved data is not shared.
 
 ---
 

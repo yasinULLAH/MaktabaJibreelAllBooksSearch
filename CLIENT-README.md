@@ -56,27 +56,32 @@
 
 ## 📥 ایپ ڈاؤن لوڈ کریں (اینڈرائیڈ APK / ونڈوز EXE)
 
-**سب سے نئی ریلیز:** [یہاں سے ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest)
+**سب سے نئی ریلیز:** [یہاں سے ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest)
 
 | کس چیز کے لیے | سیدھا ڈاؤن لوڈ لنک | کیا ملے گا |
 |---|---|---|
-| 📱 **اینڈرائیڈ موبائل** | **[⬇️ Maktabatullah-Android.apk](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Android.apk)** | پوری اسکرین والی ایپ، اینڈرائیڈ 6.0 یا بعد، ڈیٹا ایپ کے اندر |
-| 💻 **ونڈوز 10/11** | **[⬇️ Maktabatullah-Windows-Portable.exe](https://github.com/yasinULLAH/fatawa-and-fiqh/releases/latest/download/Maktabatullah-Windows-Portable.exe)** | ایک ہی فائل، انسٹال کی ضرورت نہیں، پوری اسکرین میں کھلتی ہے |
+| 📱 **اینڈرائیڈ لائیو APK (تجویز کردہ)** | **[⬇️ Maktabatullah-live.apk](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-live.apk)** | ایک بار انسٹال کریں؛ صرف پہلی بار انٹرنیٹ چاہیے، بعد میں آف لائن اور خودکار اپ ڈیٹ |
+| 📱 **اینڈرائیڈ آف لائن APK** | **[⬇️ تازہ ترین ریلیز (Maktabatullah-v&lt;ver&gt;-offline.apk)](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest)** | پوری ایپ اور تمام `.AM` اشاریے ایپ کے اندر؛ پہلی بار سے بغیر انٹرنیٹ چلے، اپ ڈیٹ کے لیے نیا APK اوپر انسٹال کریں |
+| 💻 **ونڈوز 10/11 پورٹیبل EXE** | **[⬇️ Maktabatullah-portable.exe](https://github.com/yasinULLAH/MaktabaJibreelAllBooksSearch/releases/latest/download/Maktabatullah-portable.exe)** | ایک ہی فائل، انسٹال کی ضرورت نہیں، USB سے چلائیں، پوری اسکرین میں آف لائن کھلتی ہے |
+| 🌐 **ویب / PWA** | [yasinullah.github.io/MaktabaJibreelAllBooksSearch](https://yasinullah.github.io/MaktabaJibreelAllBooksSearch/) | براؤزر سے انسٹال کریں، خودکار اپ ڈیٹ |
+
+> **لائیو بمقابلہ آف لائن APK:** روزمرہ استعمال کے لیے **Live APK** بہتر ہے کیونکہ وہ خود بخود اپ ڈیٹ ہو جاتی ہے۔ **Offline APK** ان موبائلز کے لیے ہے جن میں انٹرنیٹ نہیں ہوتا۔ دونوں ایک ہی مستقل کلید سے سائن ہیں، مگر **Live APK** الگ ایپ (`com.maktabatullah.allbooks.live`) ہے، اس لیے دونوں کا محفوظ ڈیٹا الگ الگ رہتا ہے — منتقل کرنے کے لیے سیٹنگز میں **Backup/Restore** استعمال کریں۔
 
 **اینڈرائیڈ پر انسٹال کرنے کا طریقہ:**
-1. موبائل پر APK فائل ڈاؤن لوڈ کریں۔
-2. فائل کھولیں؛ اگر موبائل پوچھے تو **"نامعلوم ایپس انسٹال کرنے کی اجازت"** (Install unknown apps) دے دیں۔
-3. **Install** دبائیں اور ایپ کھولیں۔ ڈیٹا پہلے سے ایپ کے اندر ہے، اس لیے انٹرنیٹ کی ضرورت نہیں۔
+1. موبائل پر Live یا Offline APK فائل ڈاؤن لوڈ کریں اور کھولیں۔
+2. اگر موبائل پوچھے تو **"نامعلوم ایپس انسٹال کرنے کی اجازت"** (Install unknown apps) دے دیں۔
+3. **Install** دبائیں۔ اگر موبائل (مثلاً Infinix XOS) *"Installing..."* پر اٹک جائے تو انسٹالیشن کے دوران عارضی طور پر **Google Play Protect** بند کر دیں، پھر دوبارہ آن کر دیں۔
+4. Live APK میں نئی تبدیلی فوراً نظر نہ آئے تو ایپ ایک بار پوری طرح بند کر کے دوبارہ کھولیں (GitHub Pages تقریباً 10 منٹ کیش رکھتا ہے)۔
 
 **ونڈوز پر چلانے کا طریقہ:**
-1. EXE فائل ڈاؤن لوڈ کریں اور ڈبل کلک کریں — کچھ انسٹال نہیں ہوگا۔
-2. ونڈوز کا SmartScreen پیغام آئے تو **More info → Run anyway** دبائیں (بلڈ پر دستخط نہیں، اسی لیے یہ پیغام آتا ہے)۔
-3. پوری اسکرین سے باہر آنے کے لیے `Esc`، دوبارہ پوری اسکرین کے لیے `F11`۔
-4. اگر آپ کے پاس کتابوں کی PDF فائلیں ہیں تو EXE کے ساتھ ایک **PDF** نام کا فولڈر بنا کر انہیں اس میں رکھ دیں — ایپ خود وہاں سے کھولے گی۔
+1. `Maktabatullah-portable.exe` ڈاؤن لوڈ کریں اور ڈبل کلک کریں — کچھ انسٹال نہیں ہوگا۔
+2. ونڈوز کا SmartScreen پیغام آئے تو **More info → Run anyway** دبائیں۔
+3. پوری اسکرین آن/آف کرنے کے لیے `F11` دبائیں۔
+4. اگر آپ کے پاس کتابوں کی PDF فائلیں یا `unicode_data/packs/` فولڈر ہو تو EXE کے ساتھ رکھ دیں — ایپ خود وہاں سے کھولے گی۔
 
-> 📌 **یاد رکھیں:** تلاش، کتب کی ڈائریکٹری، بک مارکس، نوٹس، لغت اور زکوۃ کیلکولیٹر سب **انٹرنیٹ کے بغیر** کام کرتے ہیں۔ اصل PDF کتابیں کاپی رائٹ کی وجہ سے ایپ میں شامل نہیں؛ صفحہ کھولنے کے لیے متعلقہ PDF آپ کے آلے میں ہونا ضروری ہے۔
+> 📌 **یاد رکھیں:** تمام `.AM` اشاریے، `drive_pages_map.js` اور یونیکوڈ کیٹالاگ Offline APK اور EXE میں شامل ہیں۔ اضافی 2.4 GB فل ٹیکسٹ `unicode_data/packs/` فائلیں ایپ کا سائز چھوٹا رکھنے کے لیے شامل نہیں کی گئیں (وہ ویب/GitHub Pages پر دستیاب ہیں)۔ اصل PDF کتابیں کاپی رائٹ کی وجہ سے شامل نہیں۔
 
-> 🔄 ہر نئی تبدیلی پر GitHub خود بخود نیا ورژن (v1.0.1, v1.0.2 …) بنا کر ریلیز کر دیتا ہے۔ نیا APK پرانے APK کے اوپر انسٹال ہو جاتا ہے اور آپ کے بک مارکس محفوظ رہتے ہیں۔
+> 🔄 ہر نئی تبدیلی پر GitHub خود بخود نیا ورژن (v1.0.1, v1.0.2 …) بنا کر ریلیز کر دیتا ہے اور `SHA256SUMS.txt` شامل کرتا ہے۔
 
 ---
 
