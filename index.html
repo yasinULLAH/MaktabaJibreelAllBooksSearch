@@ -539,6 +539,14 @@ body {
   color: var(--muted);
 }
 
+.search-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
 .search-input-group {
   display: flex;
   align-items: stretch;
@@ -2439,13 +2447,17 @@ body.modal-open {
   }
   .lang-switcher {
     padding: 1px;
-    order: 10;
-    margin-inline-start: auto;
+    max-width: 100%;
   }
   .lang-pill-btn {
-    font-size: 0.66rem;
-    padding: 3px 6px;
-    min-block-size: 24px;
+    font-size: 0.68rem;
+    padding: 4px 8px;
+    min-block-size: 26px;
+  }
+  .search-header-tools {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
   }
   .brand {
     gap: 8px;
@@ -3488,14 +3500,6 @@ html[data-theme="dark"] {
       </div>
     </div>
     <nav class="nav-actions" aria-label="بنیادی مینو">
-      <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Display language / زبان">
-        <button type="button" class="lang-pill-btn active" data-lang-btn="both" aria-pressed="true" title="اردو + انگریزی">UR/EN</button>
-        <button type="button" class="lang-pill-btn" data-lang-btn="ur" aria-pressed="false" title="صرف اردو">اردو</button>
-        <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="false" title="English">EN</button>
-        <button type="button" class="lang-pill-btn" data-lang-btn="roman" aria-pressed="false" title="Roman Urdu">رومن</button>
-        <button type="button" class="lang-pill-btn" data-lang-btn="ar" aria-pressed="false" title="العربية">عربی</button>
-        <button type="button" class="lang-pill-btn" data-lang-btn="all" aria-pressed="false" title="چارو زبانیں">سب</button>
-      </div>
       <button type="button" class="btn nav-btn nav-desktop-only" id="openBooksBtn" data-i18n-title="booksTip" aria-label="کتب">
         <svg class="nav-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
         <span class="nav-btn-label" data-i18n="navBooks">کتب</span>
@@ -3536,7 +3540,17 @@ html[data-theme="dark"] {
   <section class="search-box-wrap">
     <div class="search-header-row">
       <span class="search-heading" data-i18n="searchHeading">جامع فتاویٰ و فقہ تلاش</span>
-      <span class="search-hint" dir="ltr">Ctrl+K Search • Alt+F Filter • Alt+L Books • Alt+T Glossary</span>
+      <div class="search-header-tools">
+        <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Display language / زبان">
+          <button type="button" class="lang-pill-btn active" data-lang-btn="both" aria-pressed="true" title="اردو + انگریزی">UR/EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="ur" aria-pressed="false" title="صرف اردو">اردو</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="false" title="English">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="roman" aria-pressed="false" title="Roman Urdu">رومن</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="ar" aria-pressed="false" title="العربية">عربی</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="all" aria-pressed="false" title="چارو زبانیں">سب</button>
+        </div>
+        <span class="search-hint" dir="ltr">Ctrl+K Search • Alt+F Filter • Alt+L Books • Alt+T Glossary</span>
+      </div>
     </div>
 
     <div class="search-input-wrap">
