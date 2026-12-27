@@ -5021,6 +5021,7 @@ html[data-theme="dark"] {
     sourceFilter: "all",
     deepQaSearch: { running: false, cancel: false, seq: 0 },
     displayLang: "both",
+    indexProgressMode: null,
     loadEpoch: 0,
     bgLoad: null,
     deferAnchorFlush: false,
@@ -5647,6 +5648,7 @@ html[data-theme="dark"] {
       bgFailed: "بقیہ ڈیٹا لوڈ نہیں ہو سکا",
       bgRetryNow: "دوبارہ شروع کریں",
       bgPartialInfo: function (done, total) { return "جزوی ڈیٹا (" + done + "/" + total + " حصے)"; },
+      restoreProgress: "ڈیٹا کھولا جا رہا ہے…",
       shuffleTip: "مختلف کتب سے مزید نئے منتخب مسائل لوڈ کریں",
       quickTitle: "فوری لوڈ — بنیادی ڈیٹا پہلے",
       quickHint: "پہلے تقریباً 100 MB لوڈ ہوگا تاکہ ایپ فوراً کھل جائے؛ باقی ڈیٹا پس منظر میں لوڈ ہوتا رہے گا",
@@ -5667,6 +5669,7 @@ html[data-theme="dark"] {
       bgFailed: "بقیہ ڈیٹا لوڈ نہیں ہو سکا",
       bgRetryNow: "دوبارہ شروع کریں",
       bgPartialInfo: function (done, total) { return "جزوی ڈیٹا (" + done + "/" + total + " حصے)"; },
+      restoreProgress: "ڈیٹا کھولا جا رہا ہے…",
       qaPacksSuffix: function (packs, loaded) { return " (" + packs + " پیک" + (loaded ? "، لوڈ شدہ: " + loaded : "") + ")"; },
       qaDbOff: "سوال و جواب ڈیٹا بند ہے",
       qPageLabel: "صفحہ سوال",
@@ -6652,6 +6655,7 @@ html[data-theme="dark"] {
       bgFailed: "Baqi data load nahi ho saka",
       bgRetryNow: "Dobara shuru karein",
       bgPartialInfo: function (done, total) { return "juzwi data (" + done + "/" + total + " hisse)"; },
+      restoreProgress: "Data khola ja raha hai…",
       shuffleTip: "Load more random highlights from different books",
       shuffleTip: "Load more random highlights from different books",
       quickTitle: "Fast start — core data first",
@@ -6673,6 +6677,7 @@ html[data-theme="dark"] {
       bgFailed: "Remaining data could not load",
       bgRetryNow: "Resume",
       bgPartialInfo: function (done, total) { return "partial data (" + done + "/" + total + " parts)"; },
+      restoreProgress: "Opening saved data…",
       qaPacksSuffix: function (packs, loaded) { return " (" + packs + " packs" + (loaded ? ", load shuda: " + loaded : "") + ")"; },
       qaDbOff: "Sawal o Jawab data band hai",
       qPageLabel: "Sawal safeh",
@@ -7897,6 +7902,7 @@ html[data-theme="dark"] {
       bgFailed: "تعذّر تحميل بقية البيانات",
       bgRetryNow: "استئناف",
       bgPartialInfo: function (done, total) { return "بيانات جزئية (" + done + "/" + total + " أجزاء)"; },
+      restoreProgress: "جارٍ فتح البيانات المحفوظة…",
       qaPacksSuffix: function (packs, loaded) { return " (" + packs + " حزمة" + (loaded ? "، المحمّلة: " + loaded : "") + ")"; },
       qaDbOff: "بيانات الأسئلة والأجوبة متوقفة",
       qPageLabel: "صفحة السؤال",
@@ -9948,6 +9954,9 @@ html[data-theme="dark"] {
     }
 
     state.indexDone = true;
+    var wasProgressMode = state.indexProgressMode;
+    state.indexProgressMode = null;
+    if (wasProgressMode === "pill") updateBgLoadPill("hidden");
     if (state.libraryReady && state.libraryBooks) {
       mergeLibraryIntoBooks(state.libraryBooks);
     }
@@ -10004,10 +10013,18 @@ html[data-theme="dark"] {
       if (rec) state.corpus.push(rec);
     }
     state.indexCursor = end;
+    var pct = lines.length > 0 ? Math.round((end / lines.length) * 100) : 100;
     if (state.pendingSearch) {
-      var pct = lines.length > 0 ? Math.round((end / lines.length) * 100) : 100;
       var metaEl = document.getElementById("queryMeta");
       if (metaEl) metaEl.textContent = uiText("indexBuilding") + " " + pct + "%";
+    }
+    if (state.indexProgressMode === "overlay") {
+      var loadFill = document.getElementById("loadFill");
+      if (loadFill) loadFill.style.width = pct + "%";
+      var loadPct = document.getElementById("loadPct");
+      if (loadPct) loadPct.textContent = uiText("indexBuilding") + " " + pct + "%";
+    } else if (state.indexProgressMode === "pill") {
+      updateBgLoadPill("restoring", { pct: pct });
     }
     if (state.indexCursor >= lines.length) {
       if (state.pendingAnchor !== null && !state.deferAnchorFlush) {
@@ -10018,7 +10035,7 @@ html[data-theme="dark"] {
       }
       finalizeCorpusIndex();
     } else {
-      state.indexTimer = setTimeout(function () { processIndexChunk(35000); }, 0);
+      state.indexTimer = setTimeout(function () { processIndexChunk(15000); }, 0);
     }
   }
 
@@ -10031,7 +10048,7 @@ html[data-theme="dark"] {
     processIndexChunk(state.rawLines.length);
   }
 
-  function buildCorpusIndex(rawData, asyncMode) {
+  function buildCorpusIndex(rawData, asyncMode, preSplitLines) {
     if (state.indexTimer) {
       clearTimeout(state.indexTimer);
       state.indexTimer = null;
@@ -10041,7 +10058,7 @@ html[data-theme="dark"] {
     state.bookByPdf = Object.create(null);
     state.bookByMjbId = Object.create(null);
     state.pendingAnchor = null;
-    state.rawDataText = rawData;
+    state.rawDataText = preSplitLines ? "" : rawData;
     state.qaMerged = false;
     state.activeBookIdx = -1;
     state.activeTocBookIdx = -1;
@@ -10059,7 +10076,7 @@ html[data-theme="dark"] {
     }
     clearSearchCache();
 
-    var lines = rawData.indexOf("--1--") !== -1 ? rawData.split("--1--") : rawData.split(/\r?\n/);
+    var lines = preSplitLines || (rawData.indexOf("--1--") !== -1 ? rawData.split("--1--") : rawData.split(/\r?\n/));
     state.rawLines = lines;
     state.indexCursor = 0;
     state.indexDone = false;
@@ -10068,7 +10085,7 @@ html[data-theme="dark"] {
     document.getElementById("corpusStatsBadge").textContent = lines.length.toLocaleString() + " مسائل";
 
     if (asyncMode) {
-      state.indexTimer = setTimeout(function () { processIndexChunk(35000); }, 0);
+      state.indexTimer = setTimeout(function () { processIndexChunk(15000); }, 0);
     } else {
       ensureCorpusIndexedSync();
     }
@@ -13643,7 +13660,7 @@ html[data-theme="dark"] {
     if (cnt) cnt.textContent = uiText("resultsCount")("…");
     if (meta) meta.textContent = uiText("indexBuilding");
     if (!state.indexTimer && !state.indexDone) {
-      state.indexTimer = setTimeout(function () { processIndexChunk(35000); }, 0);
+      state.indexTimer = setTimeout(function () { processIndexChunk(15000); }, 0);
     }
   }
 
@@ -14386,15 +14403,27 @@ html[data-theme="dark"] {
     return quick;
   }
 
-  function assembleChunkTexts(texts) {
-    var combined = "";
-    for (var i = 0; i < texts.length; i++) {
-      var data = texts[i];
-      if (typeof data !== "string" || !data.trim()) continue;
-      if (combined && combined.charAt(combined.length - 1) !== "\n") combined += "\n";
-      combined += data;
-    }
-    return combined;
+  function assembleLinesAsync(texts) {
+    return new Promise(function (resolve) {
+      var lines = [];
+      var i = 0;
+      function step() {
+        while (i < texts.length) {
+          var t = texts[i];
+          i++;
+          if (typeof t === "string" && t.trim()) {
+            var partLines = t.split(/\r?\n/);
+            for (var k = 0; k < partLines.length; k++) lines.push(partLines[k]);
+            if (i % 2 === 0) {
+              setTimeout(step, 0);
+              return;
+            }
+          }
+        }
+        resolve(lines);
+      }
+      step();
+    });
   }
 
   function fetchAmChunk(job, onProgress) {
@@ -14464,7 +14493,7 @@ html[data-theme="dark"] {
       clearTimeout(state.indexTimer);
       state.indexTimer = null;
     }
-    processIndexChunk(35000);
+    processIndexChunk(15000);
   }
 
   function flushPendingAnchorIfAny() {
@@ -14492,6 +14521,18 @@ html[data-theme="dark"] {
   function updateBgLoadPill(mode, info) {
     var pill = document.getElementById("bgLoadPill");
     if (!pill) return;
+    if (mode === "restoring") {
+      var rpct = Math.max(0, Math.min(100, (info && info.pct) || 0));
+      pill.className = "bg-load-pill";
+      pill.style.display = "inline-flex";
+      var rlabel = uiText("restoreProgress") + " " + rpct + "%";
+      pill.innerHTML = "<span>" + escapeHtml(rlabel) + "</span><span class=\"bgp-bar\"><span class=\"bgp-fill\" style=\"width:" + rpct + "%\"></span></span>";
+      pill.setAttribute("title", rlabel);
+      pill.setAttribute("aria-label", rlabel);
+      pill.setAttribute("role", "status");
+      pill.setAttribute("aria-live", "polite");
+      return;
+    }
     var bg = state.bgLoad;
     if (mode === "hidden" || !bg || !bg.jobs || !bg.jobs.length) {
       pill.style.display = "none";
@@ -14726,6 +14767,8 @@ html[data-theme="dark"] {
     var epoch = state.loadEpoch;
     state.deferAnchorFlush = prefix.length < jobs.length;
     state.isLoading = true;
+    state.indexProgressMode = "pill";
+    updateBgLoadPill("restoring", { pct: 0 });
     var manifest = readAmManifest();
     var reads = prefix.map(function (job) {
       var meta = manifest && manifest.chunks ? manifest.chunks[job.url] : null;
@@ -14738,22 +14781,30 @@ html[data-theme="dark"] {
         if (!(typeof texts[t] === "string" && texts[t].trim())) { allOk = false; break; }
       }
       if (!allOk) {
+        state.indexProgressMode = null;
+        updateBgLoadPill("hidden");
         runNetworkQuickLoad(jobs, quick, []);
         return;
       }
-      var combined = assembleChunkTexts(texts);
-      if (!combined.trim()) {
-        runNetworkQuickLoad(jobs, quick, []);
-        return;
-      }
-      state.isLoading = false;
-      onCorpusReady(combined, false);
-      whenCorpusIndexed(function () {
+      assembleLinesAsync(texts).then(function (lines) {
         if (epoch !== state.loadEpoch) return;
-        startBackgroundDataFill(jobs.slice(prefix.length));
+        if (!lines.length) {
+          state.indexProgressMode = null;
+          updateBgLoadPill("hidden");
+          runNetworkQuickLoad(jobs, quick, []);
+          return;
+        }
+        state.isLoading = false;
+        onCorpusReady("", false, lines);
+        whenCorpusIndexed(function () {
+          if (epoch !== state.loadEpoch) return;
+          startBackgroundDataFill(jobs.slice(prefix.length));
+        });
       });
     }).catch(function () {
       if (epoch !== state.loadEpoch) return;
+      state.indexProgressMode = null;
+      updateBgLoadPill("hidden");
       runNetworkQuickLoad(jobs, quick, []);
     });
   }
@@ -14799,21 +14850,24 @@ html[data-theme="dark"] {
     function next() {
       if (epoch !== state.loadEpoch) return;
       if (idx >= quick.length) {
-        var combined = assembleChunkTexts(texts);
-        if (!combined.trim()) {
-          renderLoadFailure(uiText("emptySources"));
-          return;
-        }
         updateLoadProgress(100, doneBytes, totalBytes || doneBytes);
         var sub = document.getElementById("loadSubtitle");
         if (sub) sub.textContent = uiText("dbPreparing");
         state.isLoading = false;
+        state.indexProgressMode = "overlay";
         setTimeout(function () {
           if (epoch !== state.loadEpoch) return;
-          onCorpusReady(combined, false);
-          whenCorpusIndexed(function () {
+          assembleLinesAsync(texts).then(function (lines) {
             if (epoch !== state.loadEpoch) return;
-            startBackgroundDataFill(jobs.slice(quick.length));
+            if (!lines.length) {
+              renderLoadFailure(uiText("emptySources"));
+              return;
+            }
+            onCorpusReady("", false, lines);
+            whenCorpusIndexed(function () {
+              if (epoch !== state.loadEpoch) return;
+              startBackgroundDataFill(jobs.slice(quick.length));
+            });
           });
         }, 30);
         return;
@@ -14880,6 +14934,8 @@ html[data-theme="dark"] {
     reader.onload = function (ev) {
       var text = ev.target.result;
       if (typeof text === "string" && text.trim().length > 0) {
+        state.indexProgressMode = "pill";
+        updateBgLoadPill("restoring", { pct: 0 });
         onCorpusReady(text, "local");
         showToast(uiText("dbLoaded"));
       } else {
@@ -14889,9 +14945,8 @@ html[data-theme="dark"] {
     reader.readAsText(file, "utf-8");
   }
 
-  function onCorpusReady(rawData, cacheMode) {
+  function onCorpusReady(rawData, cacheMode, lines) {
     state.isLoading = false;
-    hideFirstLoadOverlay();
     var txtInput = document.getElementById("txt");
     txtInput.placeholder = uiText("placeholder");
     try {
@@ -14908,7 +14963,7 @@ html[data-theme="dark"] {
       txtInput.value = qParam;
     }
 
-    buildCorpusIndex(rawData, true);
+    buildCorpusIndex(rawData || "", true, lines);
 
     if (qParam) {
       requestSearchWhenIndexed();
@@ -14918,6 +14973,9 @@ html[data-theme="dark"] {
     } else {
       theRand();
     }
+    whenCorpusIndexed(function () {
+      hideFirstLoadOverlay();
+    });
     if (driveImagesEnabled()) {
       setTimeout(function () { loadDrivePagesMap(); }, 600);
     }
