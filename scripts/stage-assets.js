@@ -28,9 +28,9 @@ const coreFiles = [
 
 const rootEntries = fs.readdirSync(root);
 const amFiles = rootEntries.filter((name) => {
-  if (name === "All.AM" || name === "dataRef.AM") return false;
+  if (name === "All.AM" || name === "dataRef.AM" || name === "data.AM") return false;
   if (/\.AM$/i.test(name)) return true;
-  if (/^(dataRef|All)\.AM\.part\d+$/i.test(name)) return true;
+  if (/^(dataRef|All|data)\.AM\.part\d+$/i.test(name)) return true;
   return false;
 });
 
@@ -70,7 +70,7 @@ for (const f of unicodeMetaFiles) {
   }
 }
 
-for (const req of ["index.html", "dataRef.AM.part1", "dataRef.AM.part2", "dataRef.AM.part3", "dataRef.AM.part4"]) {
+for (const req of ["index.html", "dataRef.AM.part1", "dataRef.AM.part2", "dataRef.AM.part3", "dataRef.AM.part4", "dataRef.AM.part5", "dataRef.AM.part6", "dataRef.AM.part7", "dataRef.AM.part8", "dataRef.AM.part9", "dataRef.AM.part10"]) {
   if (!fs.existsSync(path.join(target, req))) {
     throw new Error("Validation failed, missing: " + req);
   }

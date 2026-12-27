@@ -109,15 +109,32 @@ The whole interface is Urdu-first and right-to-left, with English search support
 
 | Item | Detail | تفصیل |
 |---|---|---|
-| Indexed topics | **221,900** records | **2,21,900** اندراجات |
-| Books referenced | **620** PDF volumes | **620** کتب |
+| Indexed topics | **~2.45 million** records across 18 corpora (833,890 in the comprehensive `dataRef` source alone) | **تقریباً 24.5 لاکھ** اندراجات، 18 ذرائع |
+| Languages per record | **4** — Urdu · English · Roman Urdu · Arabic | **4** زبانیں — اردو، انگریزی، رومن اردو، عربی |
+| Books referenced | **620** PDF volumes + deoband web Q&A | **620** کتب |
 | Synonym groups | **334** unique fiqhi Urdu groups (341 definitions, 793 linked terms) | **334** فقہی مترادف گروپ |
-| English → Urdu terms | **~9,900** entries + Roman Urdu map + phrase map | **تقریباً 9,900** اصطلاحات |
-| Data file | `data.AM` — 41,601,935 bytes | `data.AM` — تقریباً 41.6 MB |
-| Interface | Urdu RTL, optional English search | اردو RTL، اختیاری انگریزی تلاش |
+| English → Urdu terms | **~9,900** entries + phrase map (used as bilingual query expansion) | **تقریباً 9,900** اصطلاحات |
+| Data sources | `dataRef.AM` (10 parts, 390 MB), `All.AM` (7 parts, 259 MB), `data.AM` (3 parts, 106 MB) + 15 category files | جامع و 15 زمرہ جاتی ذرائع |
+| Interface | Urdu RTL default + **6 display languages** (Urdu/English/Roman/Arabic/Both/All) with full UI i18n | چھ زبانوں میں مکمل انٹرفیس |
 | Works offline | Yes, after first load | جی ہاں، پہلی لوڈنگ کے بعد |
 | Installable | Yes (PWA, Android/desktop Chrome) | جی ہاں (PWA) |
 | Backend required | **None** — static files only | کوئی سرور نہیں، صرف اسٹیٹک فائلیں |
+
+---
+
+<a id="sec-quadlingual"></a>
+
+## 1a. Quadlingual Corpus Upgrade (Dec 2026) | چار زبانہ کارپس
+
+**English.** Every one of the ~2.45 million index records now carries **four language segments** — the original Urdu, a verified English translation, a natural Roman-Urdu transliteration, and a classical Arabic translation — produced and verified by the sister project [`urdu-english-fiqh-corpus`](https://github.com/yasinULLAH/urdu-english-fiqh-corpus) (873,931 unique 4-language tuples, CC-BY 4.0). Each segment stays linked to the same PDF page anchor.
+
+- **Search in any language, directly.** Type `zakat on gold`, `wuzu ka tariqa`, `كيفية الوضوء` or `زکوۃ` — the engine matches the corresponding language segment of every record (queries in Latin script additionally expand through the English→Urdu dictionary as fallback clauses, so nothing is lost).
+- **Display language switcher.** Six modes in the header and Settings: `UR/EN` (default, Urdu primary + English sub-line), `اردو`, `EN`, `رومن`, `عربی`, and `سب` (all four stacked). The whole interface — menus, buttons, modals, tools, calculators — is fully translated via the built-in `UI_I18N` system (English, Roman Urdu and Arabic UI included), with automatic RTL/LTR switching.
+- **Everywhere, consistently.** Results, book table of contents, books directory (searchable in all four book-title languages), bookmarks, recent reading, copy-citation, share text, and TXT/CSV/HTML exports all honor the selected display language.
+- **Data layout.** The 18 corpora replaced their Urdu-only predecessors line-for-line (same records, same order). The three comprehensive sources are byte-split on line boundaries: `dataRef.AM` → 10 parts (~390 MB), `All.AM` → 7 parts (~259 MB), `data.AM` → 3 parts (~106 MB). Old offline caches are invalidated automatically (`maktab_db = "4"`); bookmarks survive via href+page matching.
+- **Records without translations** (numeric/date/foreign lines, ~2% — e.g. Deoband date-prefixed entries and YouTube video titles) keep their original single-segment format and display exactly as before.
+
+**اردو۔** اب اشاریے کے تقریباً 24.5 لاکھ اندراجات میں سے ہر اندراج چار زبانوں پر مشتمل ہے — اصل اردو، تصدیق شدہ انگریزی ترجمہ، رواں رومن اردو اور کلاسیکی عربی ترجمہ (بہن پروجیکٹ `urdu-english-fiqh-corpus` سے، 873,931 منفرد چار زبانہ جوڑے)۔ آپ انگریزی، رومن اردو یا عربی میں بھی براہِ راست تلاش کر سکتے ہیں، اور ہیڈر کے زبان کے بٹنوں (یا سیٹنگز سے) نتائج اور پورا انٹرفیس چھ انداز میں دکھا سکتے ہیں: اردو+انگریزی (ڈیفالٹ)، صرف اردو، انگریزی، رومن، عربی، یا چاروں زبانیں ایک ساتھ۔ کتابوں کی فہرست، بک مارکس، حوالہ کاپی، شیئر اور ایکسپورٹ سبھی منتخب زبان کے مطابق کام کرتے ہیں۔ پرانا محفوظ کیش خودکار تبدیل ہو جاتا ہے۔
 
 ---
 

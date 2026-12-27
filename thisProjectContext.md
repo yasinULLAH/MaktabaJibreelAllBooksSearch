@@ -1,22 +1,22 @@
-# thisProjectContext.md — Maktabatullah (Fatawa & Fiqh Search Engine)
+# thisProjectContext.md — Maktabatullah (All Books Quadlingual Search Engine)
 
-> Hand-over context for an AI assistant (Gemini). Read fully before changing anything.
-> Author/owner: **Yasin Ullah** (Pakistan). License: MIT. Repo: `github.com/yasinULLAH/fatawa-and-fiqh`.
-> Local path: `C:\phpserver\www\fatawa-and-fiqh` (served by local PHP/Apache; the app itself is purely static).
+> Hand-over context for an AI assistant. Read fully before changing anything.
+> Author/owner: **Yasin Ullah** (Pakistan). License: MIT. Repo: `github.com/yasinULLAH/MaktabaJibreelAllBooksSearch`.
+> Local path: `C:\phpserver\www\MaktabaJibreelAllBooksSearch` (served by local PHP/Apache; the app itself is purely static).
 
 ---
 
 ## 1. What this project is
 
-**Maktabatullah (مکتبۃ اللہ)** is an offline-first, backend-free, single-page research engine for Islamic Fatawa, Fiqh, Tafsir and Lughat. It indexes **~221,900 topic records from ~620 classical Urdu/Arabic book PDFs** and searches them in milliseconds with an **Urdu regex-style operator language**, automatic synonym expansion, diacritic-insensitive matching and English→Urdu query translation.
+**Maktabatullah (مکتبة الله)** is an offline-first, backend-free, single-page **quadlingual (Urdu + English + Roman Urdu + Arabic)** research engine for the full Maktaba Jibreel library — Fatawa, Fiqh, Aqaid, Sirah, Tareekh, Quranic studies, Lughaat and 620+ classical fiqh books. It indexes **~2.45 million topic records across 18 corpora** and searches them in milliseconds with an **Urdu regex-style operator language**, automatic synonym expansion, diacritic-insensitive matching, **English→Urdu bilingual query expansion**, and **direct matching in all four languages** (Urdu, English, Roman Urdu, Arabic).
 
-Shipped as: **PWA**, **Android APK** (Capacitor 7), **Windows portable EXE** (Electron 40). All work fully offline.
+Shipped as: **PWA**, **Android APKs** (native WebView: self-updating **Live** + fully bundled **Offline**), **Windows portable EXE** (Electron). All work fully offline.
 
 Key facts:
 - **No backend. No PHP. No MySQL/SQL database.** No server code, no accounts, no analytics. (Despite living in `www`, nothing is server-side.)
-- UI is **Urdu, RTL** (`<html lang="ur" dir="rtl">`), with bilingual (Urdu/English) docs.
-- Tech: Vanilla JavaScript + jQuery (barely used) + localForage + Service Worker + Capacitor + Electron + GitHub Actions.
-- The whole app (HTML + CSS + JS, ~13,100+ lines, ~534 KB) lives in **`index.html`**.
+- UI default is **Urdu, RTL**, with a **6-mode display-language system** (`both`, `ur`, `en`, `roman`, `ar`, `all`) that switches both the interface (full UI i18n via `UI_I18N` + `data-i18n` attributes) and the record display language everywhere (results, TOC, books directory, bookmarks, recent, share, export).
+- Tech: Vanilla JavaScript + jQuery (barely used) + localForage + Service Worker + native Android WebView + Electron + GitHub Actions.
+- The whole app (HTML + CSS + JS, ~17,000+ lines, ~745 KB) lives in **`index.html`**.
 - PDFs are **not** shipped (copyright). Only the index is.
 
 ### User rules to respect when editing (from the owner)
@@ -30,88 +30,70 @@ Key facts:
 ## 2. File / folder map
 
 ```
-fatawa-and-fiqh/
-├── index.html                 534 KB  ENTIRE APP: markup, CSS, all JS (search engine, UI, modals, tools)
-├── help.html                  14 KB   Standalone Urdu operator & shortcut guide
-├── vid.html                   10 KB   Video player page for video/YouTube index entries
-├── sw.js                      3.7 KB  Service worker, CACHE_NAME 'maktabatullah-v13'
+MaktabaJibreelAllBooksSearch/
+├── index.html                 ~745 KB  ENTIRE APP: markup, CSS, all JS (search engine, UI, modals, tools)
+├── help.html                  16 KB    Standalone Urdu operator & shortcut guide
+├── vid.html                   10 KB    Video player page for video index entries
+├── sw.js                      4 KB     Service worker, CACHE_NAME 'maktabatullah-vX.Y.Z' (bumped by CI)
 ├── manifest.json / manifest.webmanifest   identical PWA manifests (ur, rtl, standalone, theme #065f38)
-├── data.AM                    41.6 MB MAIN DATASET: 221,900 topic records (text, UTF-8, CRLF)
-├── data-sample.txt            7 KB    Short sample/description of data.AM format
+├── 18 .AM data sources — ALL QUADLINGUAL (UTF-8): each record line is
+│     <a href="...">اردو | English | Roman Urdu | العربية</a>
+│   dataRef.AM.part1..part10 (390 MB), All.AM.part1..part7 (259 MB), data.AM.part1..part3 (106 MB),
+│   and 15 single files: aqaid, arabi, Aslah, dNizami, deoband, dua, funoon, jtr,
+│   khatmeNabuwat, lughat, quran, rasail, seerat, tareekh, zuban
 ├── eng_ur_db.js               225 KB  English→Urdu term pairs (~9,973), global string `a`
-├── fatawa_eng.js              11 KB   window.FATAWA_ENG_MAP: English phrase → Urdu query map
-├── fatawa.js                  11 KB   341 definitions / 334 unique Urdu synonym groups, function synonoms() using inp.rp("a-b-c")
-├── drive_pages_map.js         8.5 MB  window.MAKTAB_DRIVE_PAGES: per-book Google Drive page-image IDs
+├── fatawa_eng.js              7 KB    window.FATAWA_ENG_MAP: English phrase → Urdu query map
+├── fatawa.js                  14 KB   341 definitions / 334 unique Urdu synonym groups, function synonoms()
+├── drive_pages_map.js         68 MB   window.MAKTAB_DRIVE_PAGES: per-book Google Drive page-image IDs
 ├── jquery.min.js, localforage.js      vendored libs
 ├── icon.png / icon-192.png / icon-512.png   app icons
 ├── .htaccess                  maps .webmanifest → application/manifest+json, .json → application/json
-├── README.md (100 KB)         full bilingual technical+user docs
-├── CLIENT-README.md (72 KB)   plain-Urdu non-technical handbook
-├── FEATURES.md (38 KB)        feature/module report
-├── docs/WHATSAPP-MESSAGE.md   share message text
-├── metadata/
-│   ├── pdfchatbot_metadata.json            (2.9 MB) per-book Drive folder + page image pattern
-│   └── pdfrendering_detailed_summary.json  (1.8 MB) per-book render job status
-├── PDF/some.txt               placeholder (real PDFs NOT in repo)
-├── build/
-│   ├── scripts/stage-web.js   copies runtime files into a staging dir for APK/EXE
-│   ├── android/               Capacitor project (package.json, capacitor.config.json, scripts/patch-android.js)
-│   └── electron/              Electron project (main.js, package.json, build-resources/icon.png)
-├── .github/workflows/build-release.yml    CI: builds APK + EXE, publishes GitHub release
-└── .gitignore                 ignores build outputs, keystores/signing, node_modules, logs
+├── README.md                  full bilingual technical+user docs
+├── CLIENT-README.md           plain-Urdu non-technical handbook
+├── FEATURES.md                feature/module report
+├── thisProjectContext.md      this file
+├── scripts/
+│   ├── stage-assets.js        stages runtime files for APK/EXE builds (validates dataRef.AM.part1..10)
+│   ├── make-quadlingual-parts.js  rebuilt the 18 sources from the corpus project (idempotent; split part files)
+│   └── quad-parts-report.json exact part sizes from the last split run
+├── unicode_data/              optional full-text Unicode packs (catalog.js / library.js / packs/)
+├── android/                   native WebView project (Gradle 8.7, AGP 8.5.2, JDK 17; largeHeap=true)
+├── desktop/                   Electron project (main.js, package.json)
+├── .github/workflows/build-release.yml   CI: builds both APK flavors + EXE, publishes GitHub release
+└── .gitignore                 ignores the three big full .AM files (parts are committed instead)
 ```
 
-`index.html` script loading order: inline redirect (collapses `//` in path) → `jquery.min.js` → `localforage.js` → `eng_ur_db.js?v=4` → `fatawa.js?v=4` → `fatawa_eng.js?v=4` → inline `<style>` → body → main inline `<script>` (starts ~line 4359). `drive_pages_map.js` is loaded lazily/optionally.
+`index.html` script loading order: inline redirect (collapses `//` in path) → `jquery.min.js` → `localforage.js` → `eng_ur_db.js?v=4` → `fatawa.js?v=4` → `fatawa_eng.js?v=4` → inline `<style>` → body → main inline `<script>`. `drive_pages_map.js` is loaded lazily/optionally.
 
 ---
 
 ## 3. Datasets (full structure)
 
-### 3.1 `data.AM` — primary corpus
-- UTF-8 text, 41,601,935 bytes, one record per line (CRLF). **221,900 records, 620 books.**
-- Exact line shape:
+### 3.1 Quadlingual `.AM` sources — primary corpora
+- Source of truth: sister repo **`urdu-english-fiqh-corpus`** (`quadlingual_corpora/*.AM`), locally at `C:\phpserver\www\urdu-english-fiqh-corpus`.
+- Every record line (UTF-8, CRLF) has up to 4 ` | `-separated segments:
   ```html
-  <a href="../PDF/BOOK_NAME.pdf#page=12">topic : book title صفحہ: 12</a>
+  <a href="../PDF/BOOK.pdf#page=12">فہرست : کتاب صفحہ: 2 | Table of Contents : Book | Fihrist : kitaab | الفهرس : الكتاب</a>
   ```
-  Real examples:
-  ```
-  <a href="../PDF/ASLI_ZEENAT.pdf#page=2">فہرست : اصلی زینت صفحہ: 2</a>
-  <a href="../PDF/AAJ_KA_SABAQ.pdf#page=355">قبر : آج کا سبق صفحہ: 355</a>
-  ```
-- `href` → relative PDF path + `#page=N`. Visible text → `topic : book title صفحہ: N`.
-- Parser also accepts plain-text lines, strips other HTML, and supports `--1--` as alternate record separator (falls back to `\n`).
-- Order is **not** sorted; records of different books are interleaved.
-- At index time records are grouped by PDF filename into book objects; each record gets: `topic`, `bookTitle`, `page`, `href`, `raw`, `norm` (diacritics removed + letters unified), `bookIdx`, `kind` (`"am"` for this corpus). Books are sorted by title.
-- Filename in `href` is also used as the English search key (`!QAMOOS` finds the Qamoos PDF).
-- Custom `.AM` file can be loaded from Settings (file picker).
+  Segment rules: seg0 = Urdu (`topic : book صفحہ: N` for the 3 comprehensive corpora; topic-only for the 15 category corpora), seg1 = English, seg2 = Roman Urdu, seg3 = Arabic. Lines with 2-3 segments are script-detected (Latin→en/roman, Arabic→ar); lines with 1 or >4 segments (embedded pipes, e.g. jtr YouTube titles) keep the whole visible text as the Urdu/raw segment — exactly the pre-upgrade behavior.
+- href styles vary: `../PDF/...` double-quoted (dataRef/data/All), `file://D:/soft/MaktabaJibreel/PDF/...` single-quoted (13 category corpora), deoband HTML links. The parser accepts all styles **and mid-line anchors** (deoband date-prefixed lines).
+- `buildCorpusIndex` joins wrapped unclosed `<a …` lines across lines/chunks (`state.pendingAnchor`), recovering ~600 previously-broken Aslah/khatmeNabuwat records.
+- `parseRecordLine` produces per record: `raw/rawEn/rawRoman/rawAr`, `topic/topicEn/topicRoman/topicAr`, `topicNorm/topicEnNorm`, `norm` (normalized UR + lowercased EN + lowercased Roman + normalized AR, space-joined), `page`, `href`, `bookIdx`.
+- `finalizeCorpusIndex` picks modal `titleEn` / `titleRoman` / `titleAr` per book (count maps on the book object, released after finalize).
+- Parts are byte-splits on line boundaries (loader inserts `\n` only if a chunk doesn't end with one; the split script guarantees clean boundaries).
+- Cache flag: `maktab_db = "4"` (invalidates all pre-quadlingual IndexedDB caches); `maktab_loaded_sources` records the selected set.
 
 ### 3.2 `eng_ur_db.js` — English→Urdu dictionary
-Global variable `a` = one huge string with `\` line continuations. Entries separated by `|`, each `english/alt english-اردو/متبادل/متبادل`:
-```
-how to prayer/how to pray-نماز کس/کیس/طریق|
-mosque/masjid-مسجد|
-sunnah-سنت|
-```
-~9,973 terms. Parsed by `initDictionaries()` into `state.engSingleMap`, `state.engPhrases` (longest-first), `state.engRawPairs`, `state.engAllEntries`.
+Global variable `a` = one huge string with `\` line continuations; entries `english/alt-اردو|`. ~9,973 terms. Parsed by `initDictionaries()` into `state.engSingleMap`, `state.engPhrases` (longest-first), `state.engRawPairs`, `state.engAllEntries`. Used by `translateEnglishQuery` for the **alt clauses** of bilingual search (the primary clauses still match English text directly in `norm`).
 
-### 3.3 `fatawa_eng.js` — phrase map
-`window.FATAWA_ENG_MAP = { "how to perform wudu": "وضو کا طریق", ... }`. Merged into engPhrases/`fatawaEngEntries` (badge-labeled in explorer).
+### 3.3 `fatawa_eng.js` / `fatawa.js`
+`window.FATAWA_ENG_MAP` phrase map merged into engPhrases; `synonoms()` Urdu synonym groups parsed from `String.prototype.rp` call text into `state.synonymGroups`.
 
-### 3.4 `fatawa.js` — Urdu synonym groups
-Function `synonoms()` with lines like `inp = inp.rp("فرج-شرمگاہ-اندام نہانی")` — each call is one group of hyphen-separated synonyms (341 definitions / 334 unique groups). A trailing `٪` on a term means whole-word match only. Parsed into `state.synonymGroups` / `synNormGroups`. Note: code is parsed as text/pattern, not executed with a real `inp`.
+### 3.4 `drive_pages_map.js` (68 MB)
+`window.MAKTAB_DRIVE_PAGES = { "book.pdf": { "f": "<Drive folder id>", "p": ["<page1 id>", ...] } }` — pre-rendered page JPEGs when `maktab_drive_images ≠ "0"`.
 
-### 3.5 `drive_pages_map.js` (8.5 MB)
-`window.MAKTAB_DRIVE_PAGES = { "book.pdf": { "f": "<Drive folder id>", "p": ["<page1 file id>", "<page2 file id>", ...] }, ... }`.
-Used when setting `maktab_drive_images` ≠ `"0"` to show pre-rendered page JPEGs from Google Drive instead of a PDF viewer.
-
-### 3.6 `metadata/*.json`
-Keyed by book id (e.g. `"1000WAQIAT"`):
-- `pdfchatbot_metadata.json`: `{ book_title, pdf_filename, access_pattern: "rendered_pages/<id>/page_{page_number}.jpg", example_page_1, shared_folder_link, instruction }`
-- `pdfrendering_detailed_summary.json`: `{ pdf_name, local_drive_path: "/content/drive/MyDrive/maktaba_jibreel_pdfs/rendered_pages/<id>", status: "COMPLETED", shared_folder_link }`
-These are Google-Colab pipeline outputs (PDF→JPG pages uploaded to Drive); not read by the app at runtime.
-
-### 3.7 External Q&A / "MJB" dataset (remote)
-Sister repo **`yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info`** (`fatawa_fiqh_viewer/data/`) provides a Q&A index (`kind: "qa"` records: سوال و جواب) and Unicode book texts. `index.html` tries, in order: jsDelivr CDN (`MJB_CDN_BASE`), `raw.githubusercontent.com` (`MJB_RAW_BASE`), GitHub LFS media (`MJB_LFS_BASE`), and a sibling folder `../Maktaba Jibreel Andriod Version With Books and info/fatawa_fiqh_viewer/data/`. Detects Git-LFS pointer files. Cached in IndexedDB via `localforage.createInstance({name:"MaktabatullahMjb", storeName:"mjb_cache"})`. Merged into the corpus (`state.qaMerged`); togglable via `maktab_qa_enabled` (`"0"` = off). `state.qaIndexData`, `state.mjbIndexData`, `state.qaBookCache`, `state.mjbBookCache` hold it. Includes a "deep Q&A search" (`state.deepQaSearch`, cancellable) and a Q&A reader modal (`state.qaModalState`).
+### 3.5 External Q&A / "MJB" dataset (remote)
+Sister repo `yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info` (`fatawa_fiqh_viewer/data/`): Q&A index + Unicode book texts + category pack chunks. Resolvers: jsDelivr CDN → raw.githubusercontent → GitHub LFS media → sibling folder. Cached in IndexedDB (`MaktabatullahMjb/mjb_cache`). Togglable via `maktab_qa_enabled`.
 
 ---
 
@@ -120,133 +102,110 @@ Sister repo **`yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info`**
 ### 4.1 IndexedDB via localForage
 | Store | Key | Content |
 |---|---|---|
-| app-scoped localForage instance `MaktabatullahJibreel` / store `quran_data` | `QuranData` | raw selected `.AM` text cache (set after first download) |
+| `MaktabatullahJibreel` / `quran_data` | `QuranData` | raw combined `.AM` text cache (set after first download) |
 | `MaktabatullahMjb` / `mjb_cache` | various | Q&A index and book texts |
 
 ### 4.2 localStorage keys
 | Key | Purpose |
 |---|---|
-| `maktab_db` | `"3"` = `QuranData` cache valid; missing → refetch selected `.AM` sources |
-| `maktab_theme` | `light` / `sepia` / `dark` |
-| `maktab_font_size` | 15–28 (default 20) |
-| `maktab_font_family` | Jameel / Noto / Calibri / System (synced to help.html, vid.html) |
-| `maktab_toggles_v1` | JSON of 6 search toggles (synonyms, anyOrder, ignoreDiacritics, exactMode, engDirect, …) |
+| `maktab_db` | `"4"` = quadlingual `QuranData` cache valid; missing/`"3"` → refetch |
+| `maktab_loaded_sources` | JSON array of selected source files |
+| `maktab_data_sources` | persisted source picker selection (default `["dataRef.AM"]`) |
+| `maktab_display_lang` | `both` (default UR+EN) / `ur` / `en` / `roman` / `ar` / `all` |
+| `maktab_theme`, `maktab_font_size`, `maktab_font_family` | appearance (15–28px; Jameel/Noto/Calibri/System) |
+| `maktab_toggles_v1` | JSON of 6 search toggles (`dpsrch`, `engsrch`, `ch`, `od`, `exactMode`, `liveSearch`) |
 | `maktab_page_size` | 25/50/100/200 (default 50) |
 | `maktab_pdf_base` | PDF base path (default `../PDF/`) |
-| `maktab_video_base` | video base path |
 | `maktab_drive_images` | `"0"` disables Drive page images |
 | `maktab_qa_enabled` | `"0"` disables Q&A dataset |
-| `maktab_bookmarks_v2` | JSON array of bookmarks `{kind:"am"|"qa", topic, book, page, href, category, note, qaId?, ...}` |
-| `maktab_custom_bm_cats` | user bookmark categories (default category `"عام"`) |
-| `maktab_recent_v1` | recently viewed (max 40) |
-| `maktab_history_v2` | search history (max 30) |
-| `maktab_last_read_v1` | last-read entry |
-| `maktab_z_gold_rate`, `maktab_z_silver_rate`, `maktab_z_unit` (default `tola`), `maktab_z_method`, `maktab_z_nisab_std` | Zakat calculator settings |
+| `maktab_bookmarks_v2` | bookmarks `{kind, id, raw, rawEn, rawRoman, rawAr, topic, topicEn, book, bookEn, bookRoman, bookAr, page, href, category, note}` — matched by id **with href+page fallback** so old bookmarks survive data updates |
+| `maktab_recent_v1`, `maktab_history_v2`, `maktab_last_read_v1` | history stores (recent entries carry rawEn/rawRoman/rawAr/bookEn) |
+| `maktab_z_*` | Zakat calculator settings |
 | `searchT` | legacy |
 
-Backup/Restore = JSON export (`version: 3`; imports v2 & v3) of bookmarks, recent, history, toggles, settings.
-
-### 4.3 Caches
-- Cache API: `maktabatullah-v13` (shell + static assets). `.AM` and `.pdf` always go to network/filesystem.
-- In-memory: `state.searchCache` (Map), fuzzy vocabulary (`fuzzyVocab`, "did you mean" `dymCache`).
+Backup/Restore = JSON export (`version: 3`; imports v2 & v3).
 
 ---
 
 ## 5. Application architecture (`index.html`)
 
-### 5.1 Global `state` (line ~4393)
-`corpus[]`, `rawLines`, `indexCursor/indexDone/indexTimer`, `books[]`, `bookByPdf`, MJB/QA maps & caches, `synonymGroups`, `engSingleMap`, `engPhrases`, `engAllEntries`, `allMatches`, `filteredMatches`, `renderedCount`, `pageBatchSize`, `activeBookIdx/activeBookCat`, `activeTocBookIdx/Page`, `bookmarks`, `recentViewed`, `history`, `localPdfFiles` + `localPdfObjectUrls` (user-attached local PDFs), `lastQueryMeta`, `lastFilterRegs`, `searchCache`, `pdfViewer`, `pendingSearch`.
+### 5.1 Global `state`
+`corpus[]`, `rawLines[]`, `indexCursor/indexDone/indexTimer/pendingAnchor`, `books[]`, `bookByPdf`, MJB/QA maps & caches, `displayLang`, `synonymGroups`, `engSingleMap`, `engPhrases`, `engAllEntries`, `allMatches`, `filteredMatches`, `renderedCount`, `pageBatchSize`, `activeBookIdx/activeBookCat`, `activeTocBookIdx/Page`, `bookmarks`, `recentViewed`, `history`, `localPdfFiles`, `lastQueryMeta`, `lastFilterRegs`, `searchCache`, `pdfViewer`, `pendingSearch`.
 
 ### 5.2 Runtime flow
-1. `DOMContentLoaded` → theme/typography → load bookmarks & history → `initDictionaries()` → `bindEvents()` → load data.
-2. Data load: selected `.AM` sources (default `dataRef.AM`) are fetched sequentially with per-file progress; combined text cached in the app-scoped IndexedDB instance under `QuranData`, with `localStorage.maktab_db="3"` and `localStorage.maktab_loaded_sources` recording the selected set. Cache is invalidated when the selected source set changes.
-3. `buildCorpusIndex` splits lines → `processIndexChunk(35000)` async batches (sync via `ensureCorpusIndexedSync()` when a `?q=` URL search must run immediately) → finalize books/counters.
-4. Search: `compileSearchSpec()` → scan corpus with `matchRecordAgainstSpec()` → `allMatches` → sort/filter → batched render (`renderedCount`) → export/print/bookmark.
-5. Q&A dataset loads in the background and merges into results.
-6. Service worker network-first for HTML/JS (auto-update, one reload on takeover), cache-first for static assets.
+1. `DOMContentLoaded` → theme/typography → bookmarks/history → `initDictionaries()` → `applyDisplayLang(saved, false, false)` → `bindEvents()` (binds `[data-lang-btn]` pills + `#displayLangSelect`) → load data.
+2. Data load: selected sources fetched sequentially (chunks for dataRef/All/data), combined, cached in IndexedDB, `maktab_db="4"`; index built in 35,000-line async chunks with wrapped-anchor joining.
+3. Search: `compileSearchSpec()` produces **primary clauses** (the typed query — matches any language in `norm`) and, for Latin queries, **altClauses** (Urdu translation). `executeSearchScan` runs the fast single-literal path (lowercase Latin literals allowed against `norm`) or the regex path via `matchRecordDetailed` (returns `hitMode` ur/en/both/tr + merged highlight regs). Scoring boosts topic hits in Urdu (`topicNorm`) and English (`topicEnNorm`), word-boundary and bilingual double-hit bonuses.
+4. Results render batched; every render surface reads `getDisplayLang()`.
 
-URL params: `?q=<query>`; `?tab=books|bookmarks|tools` (PWA shortcuts).
+### 5.3 Display language system
+- `UI_I18N` = `{ both, ur, en, roman, ar }` dictionaries (~250 keys each; function values for parameterized strings). `uiText(key)` / `uiTextFn(key)` with fallback to `both`.
+- Static markup carries `data-i18n` / `data-i18n-placeholder` / `data-i18n-title` / `data-i18n-fn`(+`data-i18n-arg`) attributes; `applyI18nDom()` walks them.
+- `applyDisplayLang(lang, persist, rerender)` sets `data-lang-mode` + `dir` (ltr for en/roman) + `lang` on `<html>`, syncs the pill buttons + settings select, rewires all static text, re-renders open views.
+- Header: 6 pill buttons (UR/EN · اردو · EN · رومن · عربی · سب). Settings: `#displayLangSelect` with the same 6 options.
+- `buildRecordTitleHtml(rec, matchItem, ignoreDia)` renders the result title per mode: `both` = Urdu + English sub-line; `all` = all four stacked; single modes show that language with Urdu fallback. CSS classes `.result-en-line`, `.result-roman-line`, `.result-ar-line`, `html[data-lang-mode="en|roman"]` font/direction overrides.
+- `pickBookDisplayTitle(book, rec, lang)` resolves the book title per language (modal `titleEn/titleRoman/titleAr`).
+- Language-aware: result rows, TOC modal (incl. filter over `topicEnNorm`), books directory (search across all 4 titles), bookmarks (search + display), recent, per-book breakdown, copy citation, share, TXT/CSV/HTML export (quadlingual CSV columns), sort by book/short title.
 
-### 5.3 Key functions (by area)
+### 5.4 Key functions (by area)
 - **Utilities**: `showToast`, `showError`, `escapeHtml`, `escapeRegex`, `safeStorageSet`, `copyTextReliable`, `shareTextNativeOrWhatsApp`, `downloadBlob`, `yieldToMain`.
-- **Normalization**: `stripDiacritics`, `normalizeChar`, `normalizeText(text, ignoreDiacritics, …)`, `buildTextWithIndexMap` (maps normalized→original positions for highlighting), `wrapWordBoundary`.
-- **Dictionaries/translation**: `initDictionaries`, `lookupEnglishWord`, `translateEnglishQuery` (phrases longest-first → word map → stopword drop → strip leftover Latin), `translateEnglishToUrdu`.
-- **Synonyms**: `expandTokenWithSynonyms`, `buildSynonymAltRegex`, `synonymTermMatches`.
-- **Query compiler**: `convertUrduRegexToken` (per-token operators) → `splitTopLevelClauses` → `tokenizeClauseItems` (token/group/phrase, negation) → `compilePhraseItem` → `compileExpression` → `matchCompiledClauses` → `compileSearchSpec(raw, options)` (modes: exact, engDirect, synonyms, anyOrder, ignoreDiacritics) → `matchRecordAgainstSpec`.
-- **Data/index**: `buildCorpusIndex`, `processIndexChunk`, `ensureCorpusIndexedSync`, MJB loaders (`parseMjbJsPayload`, base resolvers).
-- **Books/PDF**: books directory, TOC modal (`openBookTocModal`), `renderBookBreakdownModal`, PDF modal with `navigatePdfPage`, local PDF folder mapping, Drive-image viewer.
-- **Lists**: `renderRecentModalList`, `renderBookmarksModal`, `exportBookmarks(format)`, history.
-- **Explorers**: `renderSynExplorer`, `renderEngExplorer` (limit 300), `renderEngTranslator`.
-- **Fiqh tools** (Tools modal, `openToolsModal`): Zakat (`updateZakatCalculator`, karat rows), Ushr (`updateUshrCalculator`), Fitrana/Fidya (`updateFkCalculator`), Shar'i weights converter (`updateShariahWeightsConverter`), Hijri↔Gregorian (`gregorianToHijriTool`, `hijriToGregorianTool`, `kuwaitiGregorianToHijri`, `runGToHAndAge`, `runHToG`), Hawl calculator (`runHawlCalc`), **Inheritance/Mirath calculator** (`MirasFraction`, `calculateMirasExact`, `runMirasCalculator`, with hajb/exclusion logic and awl/radd).
-- **Settings/theme**: `applyTheme`, `applyTypography`, `saveTogglesState/loadTogglesState`, `loadPageBatchSize`, `updateDbInfoBox`, `clearAppCacheAndReload`.
-- **Input/UX**: `syncInputDirection` (auto RTL/LTR), `initUrduVirtualKeyboard`, `initVoiceSearch`, `initMobileGesturesAndBackButton` (mobile back button / swipe), `initCalculatorShareButtons`, `initProductionEnhancements`, `applyChromeOffsets`, `syncNetworkPill`, PWA install (`updatePwaInstallUi`, `triggerPwaInstall`).
-- **Export**: `exportResults` (TXT/CSV/HTML/print).
+- **Normalization**: `stripDiacritics`, `normalizeChar`, `normalizeText`, `buildTextWithIndexMap`, `wrapWordBoundary`; `NORM_MAP` unifies Arabic-script letters (works for Urdu **and** Arabic); `DIACRITICS_ZW_RE` also strips tatweel (U+0640).
+- **Parser**: `isLatinText`, `isArabicScriptText`, `splitMultilingualSegments`, `splitSegmentTopicBook`, `parseRecordLine`, `isUnclosedAnchorLine`, `processIndexChunk` (joining), `finalizeCorpusIndex` (modal titles), `pickModalTitle`.
+- **Dictionaries/translation**: `initDictionaries`, `lookupEnglishWord`, `translateEnglishQuery`.
+- **Query compiler**: `convertUrduRegexToken` → `splitTopLevelClauses` → `tokenizeClauseItems` → `compilePhraseItem` → `compileExpression` → `matchCompiledClauses` → `compileSearchSpec` → `matchRecordAgainstSpec` / `matchRecordDetailed` / `getRecordMatchTarget`.
+- **Fast scan**: `patternToLiteral`/`patternToAlternatives`/`extractPatternLiteral` (lowercase-Latin aware), `collectSpecLiterals`/`collectClauseListLiterals`, `buildLeafFastPlan`, `scoreFastHit`, `computeMatchScore`, `isWordBoundaryAt`, `executeSearchScan`.
+- **i18n**: `UI_I18N`, `getDisplayLang`, `uiText`, `uiTextFn`, `applyI18nDom`, `applyDisplayLang`, `recordSegmentText`, `buildRecordTitleHtml`, `pickBookDisplayTitle`.
+- **Books/PDF**: books directory, TOC modal, breakdown modal, PDF modal with page nav + Drive-image viewer + missing-PDF actions.
+- **Lists**: bookmarks modal (categories, notes, export), recent, backup/restore, history.
+- **Fiqh tools** (Tools modal): Zakat (+karat helper), Ushr, Fitrana/Fidya/Kaffara, Shar'i weights, Hijri↔Gregorian + Hawl, Mirath calculator.
+- **Input/UX**: `syncInputDirection`, Urdu virtual keyboard, voice search, mobile gestures/back button, PWA install, network pill.
+- **Export**: `exportResults` (TXT/CSV/HTML/print, language-aware).
 
-### 5.4 UI modules
-Header/brand bar · search card + operator drawer · recent searches · home/empty state · results (badges, highlight, load-more, sort/filter, per-book breakdown) · books directory with categories · PDF viewer · Q&A viewer · bookmarks (categories, notes, export) · recently viewed · backup/restore · settings · themes (light/sepia/dark) · mobile bottom tab bar · help modal · video modal · fiqh glossary / synonym explorer / English explorer / tools calculators · keyboard shortcuts · toasts & error boundaries.
+### 5.5 UI modules
+Header/brand + lang switcher · search card + operator drawer + Urdu keyboard · recent searches · home stats + random highlights · results (badges, quadlingual highlight, load-more, sort/filter, breakdown) · books directory with categories · PDF viewer · Q&A/Unicode reader · bookmarks · recently viewed · backup/restore · settings (data sources, cache, packs, backup) · themes · mobile bottom tab bar · help modal · fiqh tools · keyboard shortcuts · toasts.
 
 ---
 
 ## 6. Search query language (Urdu operators)
 
-| Symbol | Meaning | Regex |
-|---|---|---|
-| `۔` | zero or more chars | `.{0,}?` |
-| `،` | one or more chars | `.+?` |
-| `'` | optional single char | `.?` |
-| `؎` or `ْ` | exactly one char | `.` |
-| `؟` | 0–2 chars | `.{0,2}` |
-| `؛` | previous token optional | `(?:x){0,1}` |
-| `ٓ` (madd) | optional char between every letter | `.?` |
-| `/` | OR between words | alternation |
-| `&` or `|` | OR between clauses | clause split |
-| `٪` or `%` | whole word only | lookarounds |
-| `٭` | start of text | `^` |
-| `x:y` | either letter | `[xy]` |
-| `1۔3` | distance 1–3 chars | `.{1,3}` |
-| `!` (prefix) | English-direct mode (match PDF filename; synonyms off) | mode switch |
-| `( )` | grouping (nestable) | group |
-| `"..."` | exact consecutive phrase | `\s+` |
-| `-term` | exclude term/group (NOT) | negative clause |
-
-Semantics: clauses OR; tokens within a clause AND (any order if "any order" on, else joined with `.*` in typed order). Exact mode escapes the whole query as a literal. Synonyms are added only to tokens with no other operator. English input is auto-translated unless English-direct. Matching is case-insensitive; highlight regexes come from the matching clause.
+Unchanged from the bilingual era — see `help.html`. Semantics: clauses OR; tokens within a clause AND (any order optional); exact mode escapes literal; **English input compiles to primary clauses (match EN/ROMAN text) + Urdu-translation alt clauses (match UR/AR text)**; matching is case-insensitive; highlights come from the matching clause set.
 
 ---
 
 ## 7. Build, packaging & deployment
 
-- **Run locally**: any static server (`python -m http.server`, `npx serve`, or the existing `www` Apache/PHP). Must be served over HTTP(S) (not `file://`) for XHR/service worker.
-- **Staging**: `node build/scripts/stage-web.js <dest>` copies `RUNTIME_FILES` (index.html, help.html, vid.html, sw.js, both manifests, jquery, localforage, fatawa.js, fatawa_eng.js, eng_ur_db.js, drive_pages_map.js, data.AM, 3 icons) and fails if `data.AM` < 10 MB. **Keep this list in sync with `sw.js` assets and `index.html` script tags.**
-- **Android**: `build/android` — Capacitor 7; `patch-android.js` sets immersive fullscreen; release signed with repo secrets `ANDROID_KEYSTORE_BASE64/_PASSWORD`, `ANDROID_KEY_ALIAS/_PASSWORD` (falls back to debug APK). `versionCode` = workflow run number. `data.AM` bundled in `assets/public`.
-- **Windows**: `build/electron` — Electron 40.10.6 + electron-builder 26.18.1; appId `com.maktabatullah.fatawa`; portable x64 `Maktabatullah-Windows-Portable.exe`; `main.js` serves `process.resourcesPath/web` from a loopback-only HTTP server (`127.0.0.1`, random port) and also looks for a `PDF` folder in resources.
-- **CI/CD**: `.github/workflows/build-release.yml` on every push to `main`: compute next `vX.Y.Z` tag → Android job (Ubuntu, JDK 21) → Windows job → release job (SHA256SUMS.txt, bilingual notes, GitHub Release). Nothing is built locally.
-- **Update caveat**: when changing cached assets, bump `CACHE_NAME` in `sw.js` and the `?v=` query on `eng_ur_db.js/fatawa.js/fatawa_eng.js` script tags.
-- **GitHub Pages** deployment is also supported.
+- **Run locally**: any static server. Must be served over HTTP(S) (not `file://`) for XHR/service worker.
+- **Staging**: `node scripts/stage-assets.js <dest>` copies runtime files + all `.AM` files + `dataRef|All|data .AM.part*`; validates `dataRef.AM.part1..part10` exist. Keep in sync with `sw.js` assets and `index.html` script tags.
+- **Android**: `android/` native WebView (bundled offline flavor embeds all staged assets incl. the 390 MB dataRef parts — APK ≈ 750 MB; `largeHeap="true"` is set for the bigger in-memory index). Live flavor opens GitHub Pages.
+- **Windows**: `desktop/` Electron portable EXE.
+- **CI/CD**: `.github/workflows/build-release.yml` on push to `main` → APK + EXE + GitHub Release; CI bumps `version.json` + `sw.js` CACHE_NAME.
+- **Regenerating data**: run `node scripts/make-quadlingual-parts.js` after updating the corpus repo's `quadlingual_corpora/`; it re-copies the 15 small files and re-splits dataRef (10 parts), All (7 parts), data (3 parts), then update the sizes in `DATA_SOURCES` (index.html) and `quad-parts-report.json`.
+- **Update caveat**: after changing cached assets, bump CACHE_NAME in `sw.js` (CI does this per release) and the `?v=` query on the dictionary script tags if they change.
 
 ---
 
 ## 8. Conventions & pitfalls for future development
 
-1. **Single-file app**: edit `index.html` in place; do not split without being asked. Use `var`/function-style consistent with existing code (ES5-ish, IIFE-style scope).
-2. **No comments** in code (owner rule).
-3. All user-facing text is **Urdu**; keep RTL layout and Jameel Noori Nastaleeq-style font stacks working in light/sepia/dark.
-4. Performance: ~222k records in memory; index in chunks of 35,000; avoid per-record DOM work; render results in batches; use `yieldToMain()` for long loops.
-5. Always use `escapeHtml` for injected text and `escapeRegex` for literals.
-6. Operator characters are Arabic-script punctuation (`۔ ، ؎ ؟ ؛ ٭ ٪ ٓ`), not ASCII — be careful with encoding (files are UTF-8; Windows PowerShell may display mojibake).
-7. `data.AM` is 41 MB — never load it into tooling wholesale; use sampling.
-8. Dataset line format must be preserved exactly or the parser/book grouping breaks.
-9. Persisted settings keys are part of backup format (v3) — keep backward compatibility (v2 import).
-10. PDFs are expected at `../PDF/` relative to the app (configurable via `maktab_pdf_base`, or attach a local folder in Settings).
-11. Large generated data files (`drive_pages_map.js`, `metadata/*.json`) are machine-generated; don't hand-edit.
-12. Docs to update when features change: `README.md`, `CLIENT-README.md`, `FEATURES.md`, and `help.html`.
+1. **Single-file app**: edit `index.html` in place; keep ES5-ish style; no comments.
+2. All new user-visible strings must go through `uiText()` (dynamic) or `data-i18n` attributes (static) **in all five dicts** (`both`, `ur`, `en`, `roman`, `ar`) — missing keys silently fall back to Urdu.
+3. Performance: full dataRef ≈ 834k records with quadlingual `norm` (~1 GB heap); chunk size 35,000; batched rendering; `yieldToMain()` for long loops.
+4. Always `escapeHtml` injected text and `escapeRegex` literals.
+5. Operator characters are Arabic-script punctuation — files are UTF-8; Windows PowerShell shows mojibake (use Node scripts or the edit tool for such text).
+6. `.AM` files are 0.3–390 MB — never load them wholesale into tooling; sample or stream.
+7. Dataset line format (4 ` | ` segments) must be preserved or the parser falls back to raw-only for that line.
+8. Persisted settings keys are part of backup format (v3) — keep backward compatibility.
+9. PDFs are expected at `../PDF/` (configurable via `maktab_pdf_base` or local folder attach).
+10. Large generated data files (`drive_pages_map.js`, `quad-parts-report.json`) are machine-generated; don't hand-edit.
+11. Docs to update when features change: `README.md`, `CLIENT-README.md`, `FEATURES.md`, `help.html`, `thisProjectContext.md`.
+12. A local `.freebuff` sync agent may restore deleted big files (`dataRef.AM`, `All.AM`, `data.AM`); the app ignores them (it loads parts), but re-delete if they reappear.
 
 ---
 
-## 9. Quick-start prompts for Gemini
+## 9. Quick-start prompts
 
-- "Using thisProjectContext.md, add a new operator to the query compiler" → touch `convertUrduRegexToken`, `help.html`, README §6.
-- "Add a new calculator" → Tools modal markup + `openToolsModal` + new `update…Calculator` function in `index.html`.
-- "Add synonyms" → add `inp = inp.rp("a-b-c")` lines to `fatawa.js`.
+- "Add a new operator to the query compiler" → touch `convertUrduRegexToken`, `help.html`, README §6.
+- "Add a new calculator" → Tools modal markup + `openToolsModal` + new `update…Calculator`; add all strings to the 5 dicts.
 - "Add English terms" → append `eng/alt-اردو|` entries to `eng_ur_db.js` or keys to `fatawa_eng.js`.
-- "Add books to the index" → append correctly formatted lines to `data.AM`; ensure the PDF exists in the PDF folder.
+- "Add books to the index" → regenerate quadlingual corpus in the corpus repo, run `scripts/make-quadlingual-parts.js`, update `DATA_SOURCES` sizes.
+- "Add a UI string" → add the key to all 5 `UI_I18N` dicts; static markup gets `data-i18n="key"`, dynamic JS uses `uiText("key")` / `uiTextFn("key")(...)`.
 - "Release" → push to `main`; CI builds APK/EXE.

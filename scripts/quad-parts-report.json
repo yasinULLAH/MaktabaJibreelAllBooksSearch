@@ -1,0 +1,108 @@
+{
+  "dataRef": [
+    {
+      "part": 1,
+      "size": 41942844,
+      "startsWithBom": false
+    },
+    {
+      "part": 2,
+      "size": 41943016,
+      "startsWithBom": false
+    },
+    {
+      "part": 3,
+      "size": 41942716,
+      "startsWithBom": false
+    },
+    {
+      "part": 4,
+      "size": 41942575,
+      "startsWithBom": false
+    },
+    {
+      "part": 5,
+      "size": 41942780,
+      "startsWithBom": false
+    },
+    {
+      "part": 6,
+      "size": 41943003,
+      "startsWithBom": false
+    },
+    {
+      "part": 7,
+      "size": 41942890,
+      "startsWithBom": false
+    },
+    {
+      "part": 8,
+      "size": 41942454,
+      "startsWithBom": false
+    },
+    {
+      "part": 9,
+      "size": 41942554,
+      "startsWithBom": false
+    },
+    {
+      "part": 10,
+      "size": 13002178,
+      "startsWithBom": false
+    }
+  ],
+  "All": [
+    {
+      "part": 1,
+      "size": 41943028,
+      "startsWithBom": true
+    },
+    {
+      "part": 2,
+      "size": 41942734,
+      "startsWithBom": false
+    },
+    {
+      "part": 3,
+      "size": 41942955,
+      "startsWithBom": false
+    },
+    {
+      "part": 4,
+      "size": 41941444,
+      "startsWithBom": false
+    },
+    {
+      "part": 5,
+      "size": 41942937,
+      "startsWithBom": false
+    },
+    {
+      "part": 6,
+      "size": 41941732,
+      "startsWithBom": false
+    },
+    {
+      "part": 7,
+      "size": 6996473,
+      "startsWithBom": false
+    }
+  ],
+  "data": [
+    {
+      "part": 1,
+      "size": 41942906,
+      "startsWithBom": true
+    },
+    {
+      "part": 2,
+      "size": 41942987,
+      "startsWithBom": false
+    },
+    {
+      "part": 3,
+      "size": 22050491,
+      "startsWithBom": false
+    }
+  ]
+}
