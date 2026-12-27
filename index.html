@@ -14559,10 +14559,8 @@ html[data-theme="dark"] {
     setPillMeta(fullTitle);
   }
 
-  function startBackgroundDataFill(jobs, quick) {
-    var quickUrls = Object.create(null);
-    quick.forEach(function (j) { quickUrls[j.url] = true; });
-    var remaining = jobs.filter(function (j) { return !quickUrls[j.url]; });
+  function startBackgroundDataFill(remainingJobs) {
+    var remaining = remainingJobs || [];
     if (!remaining.length) {
       state.deferAnchorFlush = false;
       state.bgLoad = { running: false, cancel: false, jobs: [], idx: 0, bytesDone: 0, bytesTotal: 0 };
@@ -14712,15 +14710,62 @@ html[data-theme="dark"] {
     writeAmManifest(manifest);
     var jobs = buildChunkJobs(selected);
     var quick = quickJobsFrom(jobs);
+    var prefix = [];
+    for (var i = 0; i < jobs.length; i++) {
+      if (isChunkCached(manifest, jobs[i].url)) prefix.push(jobs[i]);
+      else break;
+    }
+    if (prefix.length >= quick.length && prefix.length > 0) {
+      restoreFromCache(prefix, jobs, quick);
+      return;
+    }
+    runNetworkQuickLoad(jobs, quick, prefix);
+  }
+
+  function restoreFromCache(prefix, jobs, quick) {
+    var epoch = state.loadEpoch;
+    state.deferAnchorFlush = prefix.length < jobs.length;
+    state.isLoading = true;
+    var manifest = readAmManifest();
+    var reads = prefix.map(function (job) {
+      var meta = manifest && manifest.chunks ? manifest.chunks[job.url] : null;
+      return readCachedChunk(job.url, meta ? meta.chars : 0);
+    });
+    Promise.all(reads).then(function (texts) {
+      if (epoch !== state.loadEpoch) return;
+      var allOk = true;
+      for (var t = 0; t < texts.length; t++) {
+        if (!(typeof texts[t] === "string" && texts[t].trim())) { allOk = false; break; }
+      }
+      if (!allOk) {
+        runNetworkQuickLoad(jobs, quick, []);
+        return;
+      }
+      var combined = assembleChunkTexts(texts);
+      if (!combined.trim()) {
+        runNetworkQuickLoad(jobs, quick, []);
+        return;
+      }
+      state.isLoading = false;
+      onCorpusReady(combined, false);
+      whenCorpusIndexed(function () {
+        if (epoch !== state.loadEpoch) return;
+        startBackgroundDataFill(jobs.slice(prefix.length));
+      });
+    }).catch(function () {
+      if (epoch !== state.loadEpoch) return;
+      runNetworkQuickLoad(jobs, quick, []);
+    });
+  }
+
+  function runNetworkQuickLoad(jobs, quick, cachedPrefix) {
     state.deferAnchorFlush = quick.length < jobs.length;
-    var cachedCount = 0;
-    quick.forEach(function (j) { if (isChunkCached(manifest, j.url)) cachedCount++; });
-    var allQuickCached = cachedCount === quick.length;
     state.isLoading = true;
     showError("");
+    var cachedCount = (cachedPrefix || []).length;
     showFirstLoadOverlay(
       uiText("quickTitle"),
-      allQuickCached ? uiText("resumeHint") : (cachedCount > 0 ? uiText("resumePartialHint") : uiText("quickHint"))
+      cachedCount >= quick.length ? uiText("resumeHint") : (cachedCount > 0 ? uiText("resumePartialHint") : uiText("quickHint"))
     );
     updateLoadProgress(0, 0, 0);
 
@@ -14768,7 +14813,7 @@ html[data-theme="dark"] {
           onCorpusReady(combined, false);
           whenCorpusIndexed(function () {
             if (epoch !== state.loadEpoch) return;
-            startBackgroundDataFill(jobs, quick);
+            startBackgroundDataFill(jobs.slice(quick.length));
           });
         }, 30);
         return;
