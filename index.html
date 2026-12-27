@@ -78,8 +78,8 @@ if (typeof window !== "undefined" && window.location && /\/{2,}/.test(window.loc
   color: var(--accent);
   border: 1px solid var(--border);
   white-space: nowrap;
-  max-width: 380px;
-  overflow: hidden;
+  flex-shrink: 0;
+  cursor: default;
 }
 
 .bg-load-pill .bgp-bar {
@@ -366,17 +366,18 @@ body {
   font-size: 0.76rem;
   color: var(--muted);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 3px 6px;
   margin-top: 1px;
 }
 
 #corpusStatsBadge {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 .nav-actions {
@@ -2463,6 +2464,14 @@ body.modal-open {
   }
   .brand-meta {
     font-size: 0.7rem;
+  }
+  .bg-load-pill {
+    flex: 1 1 100%;
+    justify-content: center;
+    font-size: 0.64rem;
+  }
+  .bg-load-pill .bgp-bar {
+    width: 54px;
   }
   .nav-actions {
     gap: 5px;
@@ -14474,20 +14483,35 @@ html[data-theme="dark"] {
       pill.style.display = "none";
       pill.innerHTML = "";
       pill.className = "bg-load-pill";
+      pill.removeAttribute("title");
+      pill.removeAttribute("aria-label");
       return;
     }
     var totalParts = bg.jobs.length;
     var doneParts = Math.min(bg.idx, totalParts);
+    var mbDone = (bg.bytesDone / (1024 * 1024)).toFixed(0);
+    var mbTotal = (bg.bytesTotal / (1024 * 1024)).toFixed(0);
+    var bytePct = bg.bytesTotal > 0 ? Math.round((bg.bytesDone / bg.bytesTotal) * 100) : 0;
+    function setPillMeta(text) {
+      pill.setAttribute("title", text);
+      pill.setAttribute("aria-label", text);
+      pill.setAttribute("role", "status");
+      pill.setAttribute("aria-live", "polite");
+    }
     if (mode === "done" || doneParts >= totalParts) {
       pill.className = "bg-load-pill done";
       pill.style.display = "inline-flex";
+      var doneTitle = uiText("bgDone") + " • " + mbTotal + " MB";
       pill.innerHTML = "<span>✓ " + escapeHtml(uiText("bgDone")) + "</span>";
+      setPillMeta(doneTitle);
       setTimeout(function () {
         var p2 = document.getElementById("bgLoadPill");
         if (p2 && p2.classList.contains("done")) {
           p2.style.display = "none";
           p2.innerHTML = "";
           p2.className = "bg-load-pill";
+          p2.removeAttribute("title");
+          p2.removeAttribute("aria-label");
         }
       }, 4000);
       return;
@@ -14499,8 +14523,10 @@ html[data-theme="dark"] {
       var retryNow = document.createElement("button");
       retryNow.type = "button";
       retryNow.textContent = uiText("bgRetryNow");
+      retryNow.title = uiTextFn("bgLoading")(doneParts, totalParts) + " • " + bytePct + "% (" + mbDone + " / " + mbTotal + " MB)";
       retryNow.addEventListener("click", resumeBackgroundDataFill);
       pill.appendChild(retryNow);
+      setPillMeta(uiText("bgFailed") + " — " + uiTextFn("bgLoading")(doneParts, totalParts) + " • " + bytePct + "% (" + mbDone + " / " + mbTotal + " MB)");
       return;
     }
     if (mode === "waiting" || mode === "retrying") {
@@ -14508,13 +14534,15 @@ html[data-theme="dark"] {
       pill.style.display = "inline-flex";
       var waitText = mode === "waiting" ? uiTextFn("bgWaiting")(info && info.seconds ? info.seconds : 0) : uiText("bgRetrying");
       pill.innerHTML = "<span>" + escapeHtml(waitText) + "</span>";
+      setPillMeta(waitText + " • " + uiTextFn("bgLoading")(doneParts, totalParts) + " • " + bytePct + "% (" + mbDone + " / " + mbTotal + " MB)");
       return;
     }
     pill.className = "bg-load-pill";
     pill.style.display = "inline-flex";
-    var bytePct = bg.bytesTotal > 0 ? Math.round((bg.bytesDone / bg.bytesTotal) * 100) : 0;
     var label = uiTextFn("bgLoading")(doneParts, totalParts) + " • " + bytePct + "%";
+    var fullTitle = uiTextFn("bgLoading")(doneParts, totalParts) + " • " + bytePct + "% (" + mbDone + " / " + mbTotal + " MB)";
     pill.innerHTML = "<span>" + escapeHtml(label) + "</span><span class=\"bgp-bar\"><span class=\"bgp-fill\" style=\"width:" + bytePct + "%\"></span></span>";
+    setPillMeta(fullTitle);
   }
 
   function startBackgroundDataFill(jobs, quick) {
