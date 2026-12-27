@@ -165,6 +165,11 @@ The whole interface is Urdu-first and right-to-left, with English search support
 - Includes a dedicated help page (`help.html`) and an in-app operator/shortcut sheet, plus an upgraded video player (`vid.html`) with local video file picker and inline YouTube embed support.
 - Is fully responsive: desktop top navigation, mobile bottom tab bar, touch-friendly sheets and modals.
 
+
+- **Quadlingual search (Dec 2026).** Every record now carries Urdu + English + Roman Urdu + Arabic; queries in any of the four languages match their own language segment directly (see §1a and §3.1).
+- **Staged, resumable loading.** About 100 MB opens the app; the rest loads in the background with a live progress pill; every part is saved as it arrives, so interruptions never lose progress, and a fully cached relaunch needs zero network.
+- **Full interface translation.** The whole UI — menus, tools, all six calculators, modals, settings and toasts — is translated into English, Roman Urdu and Arabic with automatic RTL/LTR switching.
+
 **اردو۔**
 
 - 2,21,899 اندراجات کے اشاریہ کو ملی سیکنڈوں میں تلاش کرتی ہے اور ہر ملے ہوئے لفظ کو نمایاں کرتی ہے۔
@@ -220,6 +225,38 @@ The repository intentionally **does not ship the PDFs** (copyright). Only the in
 - ہر اندراج اپنا `topic`، `bookTitle`، `page`، `href`، اصل متن، نارمل متن اور کتاب کا نمبر رکھتا ہے۔ رن ٹائم تقریباً 2,22,000 اندراجات یادداشت میں رکھتا ہے؛ اسی لیے لوڈ کے بعد پہلی تلاش پر مختصر اشاریہ سازی دکھائی جاتی ہے۔
 
 ریپوزٹری میں PDFs جان بوجھ کر **شامل نہیں** (کاپی رائٹ)۔ صرف اشاریہ اور نمونہ `PDF/some.txt` موجود ہے۔ PDF فولڈر آپ فراہم کرتے ہیں یا سیٹنگز سے لوکل فولڈر منسلک کرتے ہیں۔ ڈیفالٹ PDF راستہ `../PDF/` ہے۔
+
+---
+
+
+### 3.1 Quadlingual record format & sources (Dec 2026) | چار زبانہ اندراج اور ذرائع
+
+**English.** Since the December 2026 upgrade, every index record carries **four language segments** separated by ` | `:
+
+```html
+<a href="../PDF/BOOK_NAME.pdf#page=12">موضوع : کتاب کا نام صفحہ: 12 | Topic : Book Name | Mozu : Kitaab ka naam | الموضوع : اسم الكتاب</a>
+```
+
+- Segment 1 = original **Urdu** (`topic : book title صفحہ: N` in the three comprehensive corpora; topic-only in the 15 category corpora).
+- Segment 2 = **English** translation, segment 3 = **Roman Urdu** transliteration, segment 4 = **Arabic** translation.
+- Records without translations (numeric/date/foreign lines, ~2% — e.g. Deoband date-prefixed entries and YouTube video titles) keep their original single-segment format and behave exactly as before.
+- The 18 corpora replaced the old Urdu-only files line-for-line (same records, same order). The three comprehensive sources are byte-split on line boundaries into parts of ≤ 40 MiB:
+
+| Source | Parts | Size | Coverage |
+|---|---|---|---|
+| `dataRef.AM` | 10 parts | ~390 MB | all books & pages (comprehensive, default) |
+| `All.AM` | 7 parts | ~259 MB | all books (older build) |
+| `data.AM` | 3 parts | ~106 MB | the original 620-book fiqh index |
+| 15 category files (aqaid, arabi, Aslah, dNizami, deoband, dua, funoon, jtr, khatmeNabuwat, lughat, quran, rasail, seerat, tareekh, zuban) | single files | ~90 MB total | category corpora |
+
+The single-file `data.AM` description above is kept for reference — it describes the historical Round-1 format that the quadlingual files supersede line-for-line.
+
+**اردو۔** دسمبر 2026 کی اپڈیٹ کے بعد ہر اندراج **چار زبانوں** پر مشتمل ہے — اردو، انگریزی، رومن اردو اور عربی — ہر حصہ ` | ` سے جدا ہے۔ پرانی اردو والی فائلوں کی جگہ line-for-line نئی فائلیں آ گئی ہیں (وہی اندراجات، وہی ترتیب)۔ تین بڑے ذرائع حصوں (parts) میں تقسیم ہیں: `dataRef.AM` (10 حصے)، `All.AM` (7 حصے)، `data.AM` (3 حصے)؛ باقی 15 زمرہ جاتی فائلیں پوری ہیں۔ جو اندراج مترجم نہیں ہو سکے (تعداد/تاریخ/غیر اردو سطریں، تقریباً 2%) وہ پرانے انداز پر ہی رہتے ہیں۔
+
+
+- **چار زبانہ تلاش (دسمبر 2026):** ہر اندراج میں اردو، انگریزی، رومن اردو اور عربی شامل ہے؛ چارو زبانوں میں تلاش براہِ راست اسی زبان کے حصے سے ملتی ہے (تفصیل §1a اور §3.1 میں)۔
+- **اسٹیجڈ لوڈنگ:** تقریباً 100 MB کھلنے کے لیے، باقی ڈیٹا پس منظر میں لوڈ ہوتا رہتا ہے؛ ہر حصہ آنے پر محفوظ ہوتا ہے، اس لیے درمیان میں انٹرنیٹ بند ہو جائے تو کچھ ضائع نہیں ہوتا اور مکمل محفوظ ایپ دوبارہ کھولنے پر انٹرنیٹ نہیں مانگتی۔
+- **پورا انٹرفیس ترجمہ شدہ:** مینو، ٹولز، کیلکولیٹرز اور تمام موڈلز انگریزی، رومن اردو اور عربی میں بھی دستیاب ہیں، سمت (RTL/LTR) خودکار بدلتی ہے۔
 
 ---
 
@@ -488,9 +525,40 @@ Bookmarks persist in `localStorage` (`maktab_bookmarks_v2`) and are included in 
 
 ---
 
+
+### 🌍 Quadlingual Search & Display Languages | چار زبانہ تلاش اور زبان کا انتخاب
+
+**English.**
+1. **Search in any language.** Type `zakat on gold`, `wuzu ka tariqa`, `كيفية الوضوء` or `زکوۃ` — the engine matches the corresponding language segment of every record. English queries additionally expand through the built-in English→Urdu dictionary as fallback clauses, so nothing is lost.
+2. **Change the display language.** Use the pill buttons above the search box (`UR/EN`, `اردو`, `EN`, `رومن`, `عربی`, `سب`) or Settings → Display Language. Six modes: Urdu+English (default), Urdu only, English first, Roman Urdu, Arabic, or all four stacked.
+3. **Everything follows.** Results, book table of contents, books directory (searchable in all four book-title languages), bookmarks, recent reading, copy-citation, share text, sorting and the TXT/CSV/HTML exports all honor the selected language.
+4. **The interface is translated too.** Menus, buttons, modals, all six fiqh calculators, settings, help and toasts are fully available in English, Roman Urdu and Arabic, with automatic RTL/LTR switching (English & Roman open left-to-right).
+
+**اردو۔**
+1. **چارو زبانوں میں تلاش:** `zakat on gold`، `wuzu ka tariqa`، `كيفية الوضوء` یا `زکوۃ` — جو زبان میں لکھیں گے، نتائج اسی زبان کے حصے سے ملیں گے۔ انگریزی سوال اردو ترجمے سے بھی مضبوط ہوتے ہیں۔
+2. **زبان بدلیں:** تلاش کے اوپر والے بٹن (`UR/EN`، `اردو`، `EN`، `رومن`، `عربی`، `سب`) یا سیٹنگز → Display Language سے۔ چھ انداز: اردو+انگریزی (ڈیفالٹ)، صرف اردو، انگریزی، رومن، عربی، یا چاروں ایک ساتھ۔
+3. **سب کچھ پیچھے پیچھے:** نتائج، کتاب کی فہرست، کتب ڈائریکٹری (کتابوں کے نام چارو زبانوں میں تلاش کے قابل)، بک مارکس، حوالہ کاپی، شیئر، ترتیب اور ایکسپورٹ سب منتخب زبان کے مطابق۔
+4. **پورا انٹرفیس ترجمہ شدہ:** مینو، بٹن، ٹولز، چھوٹے کیلکولیٹرز، سیٹنگز اور پیغامات سب انگریزی/رومن/عربی میں بھی؛ سمت (RTL/LTR) خودکار بدلتی ہے۔
+
+### ⚡ Staged Loading & Offline Resilience | اسٹیجڈ لوڈنگ اور آف لائن حفاظت
+
+**English.**
+1. **First load:** about 100 MB (the first two `dataRef` parts) downloads with a progress bar, the index builds in visible percent steps, and the app opens — searching works immediately.
+2. **Background fill:** the remaining parts keep loading one by one with a slim progress pill in the header; each part is saved to the device the moment it arrives and its records appear in the live index.
+3. **Never lose progress:** if the internet drops or the browser closes mid-way, every completed part is already saved. The pill shows a countdown, auto-retries, auto-resumes when the connection returns, or offers a manual **Resume** button.
+4. **Instant relaunch:** when everything is cached, reopening the app restores silently with **zero network requests** — just a short "ڈیٹا کھولا جا رہا ہے… X%" pill while the index rebuilds in memory.
+
+**اردو۔**
+1. **پہلی بار:** تقریباً 100 MB (پہلے دو حصے) progress bar کے ساتھ آتے ہیں، فہرست سلائیڈر کے ساتھ بنتی ہے اور ایپ کھل جاتی ہے — تلاش فوراً کام کرتی ہے۔
+2. **پس منظر میں باقی ڈیٹا:** بقیہ حصے ایک ایک کر کے آتے رہتے ہیں (ہیڈر میں چھوٹی progress پل)؛ ہر حصہ آتے ہی آلے پر محفوظ ہو جاتا ہے اور اس کے اندراجات فہرست میں شامل ہوتے جاتے ہیں۔
+3. **کچھ ضائع نہیں ہوتا:** انٹرنیٹ بند ہو جائے یا براؤزر بند ہو جائے تو مکمل شدہ حصے محفوظ رہتے ہیں؛ پل گنتی دکھاتا ہے، خود دوبارہ کوشش کرتا ہے، انٹرنیٹ واپس آتے ہی خود دوبارہ شروع ہو جاتا ہے، یا **دوبارہ شروع کریں** بٹن دبائیں۔
+4. **فوری دوبارہ کھولنا:** سب محفوظ ہو تو ایپ دوبارہ کھولنے پر بالکل انٹرنیٹ کے بغیر صرف "ڈیٹا کھولا جا رہا ہے… X%" کی پل کے ساتھ کھلتی ہے۔
+
 <a id="sec-5"></a>
 
 ## 5. Search Reference | تلاش کی مکمل رہنمائی
+
+> **Multilingual (Dec 2026):** every compiled query matches against all four language segments of each record (Urdu, English, Roman Urdu, Arabic). Latin queries keep their original English words **and** add the Urdu translation as fallback clauses; Arabic-script normalization also unifies tatweel, so classical Arabic spellings match.
 
 ### 5.1 How a query is compiled | سوال کیسے بنتا ہے
 
@@ -678,8 +746,11 @@ When a search returns few (≤ 8) or zero results, a verified **alternatives eng
 | Custom `.AM` | file picker | Loads and indexes a local data file | لوکل ڈیٹا فائل لوڈ |
 | Backup export | `.json` (`version: 3`) | Bookmarks, recently viewed, history, toggles, settings, version, date | بک مارکس، حالیہ مطالعہ، سرگزشت، سیٹنگز |
 | Backup import | `.json` | Restores valid sections/settings (supports v2 & v3) | محفوظ شدہ معلومات واپس |
+| Display language | both / ur / en / roman / ar / all (both) | Switches record display and the whole interface; also in the header pills; `maktab_display_lang` | نتائج اور پورا انٹرفیس چھ انداز میں |
+| Data sources | checkboxes (default `dataRef.AM`) | Choose which quadlingual `.AM` corpora load; each part caches separately | کون سی `.AM` فائلیں لوڈ ہوں |
+| Reload database | button | Wipes the saved chunk cache + manifest and re-downloads staged (quick ~100 MB, rest in background) | کیش حصے صاف کر کے نئے سرے سے لوڈ |
 
-Browser storage keys (for support): `maktab_theme`, `maktab_font_size`, `maktab_font_family`, `maktab_toggles_v1`, `maktab_page_size`, `maktab_pdf_base`, `maktab_video_base`, `maktab_drive_images`, `maktab_qa_enabled`, `maktab_bookmarks_v2`, `maktab_custom_bm_cats`, `maktab_recent_v1`, `maktab_history_v2`, `maktab_last_read_v1`, `maktab_z_gold_rate`, `maktab_z_silver_rate`, `maktab_z_unit`, `maktab_z_method`, `maktab_z_nisab_std`, legacy `searchT`, `db`, and localForage keys `QuranData` and `MaktabatullahMjb` (store `mjb_cache`).
+Browser storage keys (for support): `maktab_theme`, `maktab_font_size`, `maktab_font_family`, `maktab_toggles_v1`, `maktab_page_size`, `maktab_pdf_base`, `maktab_video_base`, `maktab_drive_images`, `maktab_qa_enabled`, `maktab_bookmarks_v2`, `maktab_custom_bm_cats`, `maktab_recent_v1`, `maktab_history_v2`, `maktab_last_read_v1`, `maktab_z_gold_rate`, `maktab_z_silver_rate`, `maktab_z_unit`, `maktab_z_method`, `maktab_z_nisab_std`, legacy `searchT`, `db`, and localForage keys `QuranData` and `MaktabatullahMjb` (store `mjb_cache`). — plus `maktab_display_lang`, `maktab_data_sources`, `maktab_am_manifest_v1` (chunk-resume manifest) and the per-part IndexedDB cache keys `am:<file>.part<n>`.
 
 ---
 
@@ -740,6 +811,39 @@ fatawa-and-fiqh/
 
 **Packaging | پیکیجنگ:** `build/android` wraps the exact web build in Capacitor and produces a signed, immersive-fullscreen APK with `data.AM` inside the APK assets. `build/electron` wraps the same files in Electron, serves them from a loopback-only HTTP server (so `XMLHttpRequest`, the service worker and PDF iframes behave exactly like the website), and packages a single portable EXE. Neither build needs a backend, and both are produced only on GitHub Actions.
 
+
+**Current structure (Dec 2026) | موجودہ ساخت**
+
+```
+MaktabaJibreelAllBooksSearch/
+├── index.html              # Entire app: UI, styles, search engine, i18n, staged loader (single file)
+├── help.html               # Standalone Urdu operator & shortcut guide
+├── vid.html                # Video player for video/YouTube index entries
+├── sw.js                   # Service worker (never caches .AM/.AM.part*/.pdf)
+├── manifest.json / manifest.webmanifest / icons
+├── dataRef.AM.part1..10    # 390 MB comprehensive quadlingual index (833,890 records)
+├── All.AM.part1..7         # 259 MB older all-books quadlingual index
+├── data.AM.part1..3        # 106 MB original 620-book fiqh index
+├── aqaid/arabi/Aslah/dNizami/deoband/dua/funoon/jtr/khatmeNabuwat/
+│   lughat/quran/rasail/seerat/tareekh/zuban .AM   # 15 quadlingual category corpora
+├── eng_ur_db.js            # ~9,900 English→Urdu term pairs (bilingual query expansion)
+├── fatawa_eng.js           # English phrase → Urdu query map
+├── fatawa.js               # 334 unique Urdu synonym groups
+├── drive_pages_map.js      # Optional Google Drive rendered page-image IDs per book
+├── jquery.min.js / localforage.js
+├── scripts/
+│   ├── stage-assets.js             # Stages runtime files for APK/EXE builds
+│   ├── make-quadlingual-parts.js   # Rebuilds all 18 sources from the corpus repo
+│   └── quad-parts-report.json      # Exact part sizes from the last split run
+├── android/                # Native WebView APK project (bundled offline + live flavors)
+├── desktop/                # Electron portable EXE project
+├── unicode_data/           # Optional full-text Unicode packs (catalog/library/packs)
+├── README.md / CLIENT-README.md / FEATURES.md / thisProjectContext.md
+└── .github/workflows/build-release.yml   # CI: builds APK + EXE, publishes releases
+```
+
+The legacy single-file listing above is kept for history; the current app loads the quadlingual parts listed here.
+
 **Runtime flow | رن ٹائم بہاؤ**
 
 1. `DOMContentLoaded` → apply theme/typography → load bookmarks & history → build dictionaries → bind events → load data.
@@ -747,13 +851,33 @@ fatawa-and-fiqh/
 3. `buildCorpusIndex` splits records, parses each line, indexes asynchronously in batches of 35,000 (or synchronously when a `?q=` search must run immediately), then finalizes the book index and counters.
 4. Search → compile spec → scan corpus → store matches → sort/render/filter/export.
 5. Q&A/Unicode dataset loads in the background and merges into the corpus (togglable).
-6. Service worker serves the shell and static assets; `.AM`/`.pdf` always go to the network/filesystem.
+6. Service worker serves the shell and static assets; `.AM`/`.AM.part*`/`.pdf` always go to the network/filesystem.
+7. Staged loader: the quick set (~100 MB) opens the app; remaining parts load in the background with per-chunk IndexedDB persistence (`am:<url>`) and a resume manifest (`maktab_am_manifest_v1`); a fully cached relaunch restores with zero network requests.
 
 ---
 
 <a id="sec-11"></a>
 
 ## 11. First Load, Cache & Offline | پہلی لوڈنگ، کیش اور آف لائن
+
+**Staged loading (current) | اسٹیجڈ لوڈنگ (موجودہ)**
+
+**English.** Since the quadlingual upgrade the first load is staged:
+- The loader downloads about **100 MB** (the first two `dataRef.AM` parts), builds the index and opens the app — the overlay progress bar runs through the download *and* the index build, so there is no silent gap.
+- The **remaining parts keep loading in the background**, each saved to IndexedDB (`am:<url>`) the moment it arrives; the header pill shows live progress (parts, percent, MB) and the stats badge counts up as records are added.
+- **Interruptions are safe:** a connection drop pauses with a countdown and auto-retries; closing the browser keeps every saved part; the `maktab_am_manifest_v1` manifest tracks exactly what is on the device.
+- **Relaunch:** the longest run of saved parts restores silently in parallel — a fully cached app opens with **zero network requests**; only the genuinely missing parts (if any) are fetched in the background.
+- **Data updates:** bumping `MAKTAB_DATA_VERSION` wipes the chunk cache once and re-downloads staged (quick ~100 MB first).
+
+**اردو۔** چار زبانہ اپڈیٹ کے بعد پہلی لوڈنگ مرحلہ وار ہے:
+- لوڈر تقریباً **100 MB** (پہلے دو حصے) لاتا ہے، فہرست بناتا ہے اور ایپ کھول دیتا ہے — overlay کی پٹی ڈاؤن لوڈ اور فہرست سازی دونوں کا فیصد دکھاتی ہے، کوئی خاموش وقفہ نہیں۔
+- **باقی حصے پس منظر میں آتے رہتے ہیں**، ہر حصہ آتے ہی IndexedDB میں محفوظ ہوتا ہے؛ ہیڈر کی پل live پیش رفت (حصے، فیصد، MB) دکھاتی ہے اور اوپر گنتی بڑھتی جاتی ہے۔
+- **رکاوٹ محفوظ:** انٹرنیٹ بند ہو تو گنتی کے ساتھ وقفہ اور خودکار دوبارہ کوشش؛ براؤزر بند ہو تو محفوظ شدہ حصے محفوظ رہتے ہیں؛ `maktab_am_manifest_v1` بتاتا ہے کہ آلے پر کیا موجود ہے۔
+- **دوبارہ کھولنا:** جتنا محفوظ ہے وہ خاموشی سے متوازی لوڈ ہوتا ہے — مکمل محفوظ ایپ **صفر انٹرنیٹ** کے ساتھ کھلتی ہے؛ صرف واقعی غیر موجود حصے پس منظر میں آتے ہیں۔
+- **ڈیٹا اپڈیٹ:** `MAKTAB_DATA_VERSION` بڑھنے پر کیش ایک بار صاف ہو کر مرحلہ وار دوبارہ لوڈ ہوتا ہے (پہلے ~100 MB)۔
+
+*(The paragraphs below describe the legacy single-file flow and are kept for reference.)*
+
 
 **English.** The first visit downloads `data.AM` with `XMLHttpRequest`, using `overrideMimeType("text/plain; charset=utf-8")`, progress events and a 41,601,935-byte fallback total so the bar never goes backwards. The app caps the visible progress at 99% until parsing begins, then shows 100% and "ڈیٹابیس تیار ہو رہا ہے...". The raw text is written to localForage under `QuranData` and `localStorage.maktab_db` is set to `"3"`. Subsequent loads read from localForage (much faster, no network), then build the in-memory index. If the database flag is missing/old (`"2"`), it refetches.
 
@@ -950,6 +1074,19 @@ The app builds an in-memory index of ~222k records once per load; it shows progr
 Copy the URL with `?q=…` (as used by `help.html`); the recipient gets the query pre-filled and executed.
 
 ---
+
+
+**Q. Can I search in English, Roman Urdu or Arabic now?**
+Yes — all four languages are matched directly against each record's own language segment. English queries also expand through the built-in English→Urdu dictionary as fallback clauses.
+
+**Q. Why does the app open instantly sometimes and show a download other times?**
+If every data part is already saved on the device, the app restores silently with zero network. After a data update (new corpus version) it re-downloads once — about 100 MB first, the rest in the background.
+
+**Q. What is the small pill in the header while loading?**
+It shows live progress: "ڈیٹا کھولا جا رہا ہے… X%" while saved data opens, or "باقی ڈیٹا پس منظر میں: حصہ N/M • X%" while the remaining parts download. Hover it for the exact MB figures.
+
+**Q. I lost the internet during loading — do I start over?**
+No. Every completed part is already saved on the device. The pill shows a countdown, auto-retries, and resumes exactly where it stopped when the connection returns (or press **دوبارہ شروع کریں**).
 
 <a id="sec-16"></a>
 
