@@ -63,7 +63,7 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
 
   const pathname = url.pathname.toLowerCase();
-  if (pathname.endsWith('.am') || pathname.endsWith('.pdf') || pathname.indexOf('/fatawa_fiqh_viewer/data/') !== -1 || pathname.indexOf('/unicode_data/') !== -1) {
+  if (pathname.endsWith('.am') || pathname.indexOf('.am.') !== -1 || pathname.endsWith('.pdf') || pathname.indexOf('/fatawa_fiqh_viewer/data/') !== -1 || pathname.indexOf('/unicode_data/') !== -1) {
     return;
   }
 

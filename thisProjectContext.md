@@ -81,7 +81,9 @@ MaktabaJibreelAllBooksSearch/
 - `parseRecordLine` produces per record: `raw/rawEn/rawRoman/rawAr`, `topic/topicEn/topicRoman/topicAr`, `topicNorm/topicEnNorm`, `norm` (normalized UR + lowercased EN + lowercased Roman + normalized AR, space-joined), `page`, `href`, `bookIdx`.
 - `finalizeCorpusIndex` picks modal `titleEn` / `titleRoman` / `titleAr` per book (count maps on the book object, released after finalize).
 - Parts are byte-splits on line boundaries (loader inserts `\n` only if a chunk doesn't end with one; the split script guarantees clean boundaries).
-- Cache flag: `maktab_db = "4"` (invalidates all pre-quadlingual IndexedDB caches); `maktab_loaded_sources` records the selected set.
+- **Staged loading** (`MAKTAB_DATA_VERSION = "5"`, `MAKTAB_QUICK_BUDGET = 100 MB`): the first ~100 MB (dataRef parts 1–2) downloads, indexes and opens the app; the remaining parts then load **in the background**, each chunk persisting to IndexedDB under `am:<url>` the moment it arrives and its records appending to the live corpus (books, stats and search coverage grow visibly). A slim header pill shows background progress (`bgLoadPill`), pauses with a countdown on connection loss, auto-resumes on `online`, and offers a manual **Resume** button after repeated failures.
+- **Resumable cache**: every chunk is cached independently; a small manifest in `localStorage` (`maktab_am_manifest_v1` — `{v, sources, chunks:{url:{chars}}}`) tracks what is saved. Relaunch with everything cached → **zero network requests**. Kill the app / lose the network mid-load → next launch reads the saved parts instantly and fetches only the missing ones. `?v=<DATA_VERSION>` cache-busters keep HTTP caches honest; bumping `MAKTAB_DATA_VERSION` wipes all chunk caches (`wipeAmChunkCache`, also removes the legacy combined `QuranData`).
+- Cache flag: `maktab_db = "5"` (invalidates all pre-staged caches); `maktab_loaded_sources` records the selected set; the legacy `QuranData` path is kept only for locally-attached `.AM` files (`onCorpusReady(text, "local")`).
 
 ### 3.2 `eng_ur_db.js` — English→Urdu dictionary
 Global variable `a` = one huge string with `\` line continuations; entries `english/alt-اردو|`. ~9,973 terms. Parsed by `initDictionaries()` into `state.engSingleMap`, `state.engPhrases` (longest-first), `state.engRawPairs`, `state.engAllEntries`. Used by `translateEnglishQuery` for the **alt clauses** of bilingual search (the primary clauses still match English text directly in `norm`).
@@ -108,7 +110,8 @@ Sister repo `yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info` (`f
 ### 4.2 localStorage keys
 | Key | Purpose |
 |---|---|
-| `maktab_db` | `"4"` = quadlingual `QuranData` cache valid; missing/`"3"` → refetch |
+| `maktab_db` | `"5"` = staged quadlingual cache valid (`"4"`/`"3"` → wipe + refetch) |
+| `maktab_am_manifest_v1` | chunk manifest `{v, sources, chunks}` tracking every saved `.AM` part (per-chunk resume) |
 | `maktab_loaded_sources` | JSON array of selected source files |
 | `maktab_data_sources` | persisted source picker selection (default `["dataRef.AM"]`) |
 | `maktab_display_lang` | `both` (default UR+EN) / `ur` / `en` / `roman` / `ar` / `all` |
@@ -134,7 +137,7 @@ Backup/Restore = JSON export (`version: 3`; imports v2 & v3).
 
 ### 5.2 Runtime flow
 1. `DOMContentLoaded` → theme/typography → bookmarks/history → `initDictionaries()` → `applyDisplayLang(saved, false, false)` → `bindEvents()` (binds `[data-lang-btn]` pills + `#displayLangSelect`) → load data.
-2. Data load: selected sources fetched sequentially (chunks for dataRef/All/data), combined, cached in IndexedDB, `maktab_db="4"`; index built in 35,000-line async chunks with wrapped-anchor joining.
+2. Data load (staged): quick phase fetches/pulls-from-cache the first ~100 MB (per-chunk progress overlay, per-chunk persist to IndexedDB `am:<url>`), assembles and indexes it — **the app opens**; `startBackgroundDataFill` then fetches/reads the remaining parts one by one (pill progress, live corpus appends via `appendChunkText` → `processIndexChunk` → `finalizeCorpusIndex`), pausing with countdown on connection loss and auto-resuming on `online` / manual Resume. Chunk manifest (`maktab_am_manifest_v1`) makes every relaunch resume-aware; a fully cached corpus relaunches with zero network requests.
 3. Search: `compileSearchSpec()` produces **primary clauses** (the typed query — matches any language in `norm`) and, for Latin queries, **altClauses** (Urdu translation). `executeSearchScan` runs the fast single-literal path (lowercase Latin literals allowed against `norm`) or the regex path via `matchRecordDetailed` (returns `hitMode` ur/en/both/tr + merged highlight regs). Scoring boosts topic hits in Urdu (`topicNorm`) and English (`topicEnNorm`), word-boundary and bilingual double-hit bonuses.
 4. Results render batched; every render surface reads `getDisplayLang()`.
 
@@ -179,7 +182,7 @@ Unchanged from the bilingual era — see `help.html`. Semantics: clauses OR; tok
 - **Android**: `android/` native WebView (bundled offline flavor embeds all staged assets incl. the 390 MB dataRef parts — APK ≈ 750 MB; `largeHeap="true"` is set for the bigger in-memory index). Live flavor opens GitHub Pages.
 - **Windows**: `desktop/` Electron portable EXE.
 - **CI/CD**: `.github/workflows/build-release.yml` on push to `main` → APK + EXE + GitHub Release; CI bumps `version.json` + `sw.js` CACHE_NAME.
-- **Regenerating data**: run `node scripts/make-quadlingual-parts.js` after updating the corpus repo's `quadlingual_corpora/`; it re-copies the 15 small files and re-splits dataRef (10 parts), All (7 parts), data (3 parts), then update the sizes in `DATA_SOURCES` (index.html) and `quad-parts-report.json`.
+- **Regenerating data**: run `node scripts/make-quadlingual-parts.js` after updating the corpus repo's `quadlingual_corpora/`; it re-copies the 15 small files and re-splits dataRef (10 parts), All (7 parts), data (3 parts), then update the sizes in `DATA_SOURCES` (index.html) and `quad-parts-report.json`. **Also bump `MAKTAB_DATA_VERSION` in index.html** so every client wipes its chunk cache and re-downloads.
 - **Update caveat**: after changing cached assets, bump CACHE_NAME in `sw.js` (CI does this per release) and the `?v=` query on the dictionary script tags if they change.
 
 ---

@@ -65,6 +65,68 @@ if (typeof window !== "undefined" && window.location && /\/{2,}/.test(window.loc
   direction: ltr;
 }
 
+.bg-load-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  max-width: 380px;
+  overflow: hidden;
+}
+
+.bg-load-pill .bgp-bar {
+  position: relative;
+  width: 64px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.bg-load-pill .bgp-fill {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.bg-load-pill button {
+  border: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bg-load-pill.done {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-color: var(--primary-border);
+}
+
+.bg-load-pill.failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
 .lang-pill-btn {
   border: 0;
   background: transparent;
@@ -3410,6 +3472,7 @@ html[data-theme="dark"] {
         <h1 class="brand-title" data-i18n="brandTitle">فتاویٰ و فقہ سرچ انجن</h1>
         <div class="brand-meta">
           <span id="corpusStatsBadge">لوڈ ہو رہا ہے...</span>
+          <span id="bgLoadPill" class="bg-load-pill" style="display:none;"></span>
           <span id="qaLoadPill" class="qa-load-pill" style="display:none;"></span>
           <span id="netStatusPill" class="net-status-pill" aria-live="polite" data-i18n="offlineMode">آف لائن موڈ</span>
         </div>
@@ -4935,6 +4998,9 @@ html[data-theme="dark"] {
     sourceFilter: "all",
     deepQaSearch: { running: false, cancel: false, seq: 0 },
     displayLang: "both",
+    loadEpoch: 0,
+    bgLoad: null,
+    deferAnchorFlush: false,
     qaModalState: { mode: "qa", rec: null, fullRec: null, bookId: "", bookObj: null, page: 1, highlightRegs: [], filterRegs: null, inBookQuery: "" },
     synonymGroups: [],
     engSingleMap: Object.create(null),
@@ -5538,6 +5604,46 @@ html[data-theme="dark"] {
       booksWord: "کتب",
       noteWord: "نوٹ",
       shuffleTip: "مختلف کتب سے مزید نئے منتخب مسائل لوڈ کریں",
+      shuffleTip: "مختلف کتب سے مزید نئے منتخب مسائل لوڈ کریں",
+      quickTitle: "فوری لوڈ — بنیادی ڈیٹا پہلے",
+      quickHint: "پہلے تقریباً 100 MB لوڈ ہوگا تاکہ ایپ فوراً کھل جائے؛ باقی ڈیٹا پس منظر میں لوڈ ہوتا رہے گا",
+      resumeHint: "پچھلا ڈیٹا محفوظ مل گیا — فوری کھولا جا رہا ہے…",
+      resumePartialHint: "کچھ حصے محفوظ ہیں — وہیں سے دوبارہ شروع ہو رہا ہے…",
+      readingCache: "محفوظ شدہ حصہ کھولا جا رہا ہے",
+      downloadingShort: "ڈاؤن لوڈ",
+      chunkFailed: "حصہ لوڈ نہیں ہو سکا۔ پہلے سے محفوظ حصے محفوظ ہیں — دوبارہ کوشش اسی جگہ سے شروع ہوگی۔",
+      stallFailed: "انٹرنیٹ بہت سست یا بند ہے۔ پہلے سے محفوظ حصے محفوظ ہیں — دوبارہ کوشش اسی جگہ سے شروع ہوگی۔",
+      emptySources: "منتخب .AM فائلیں خالی موصول ہوئیں۔",
+      quickRetryHint: "رکاوٹ آئی — دوبارہ کوشش جاری…",
+      cacheSaveFailed: "اسٹوریج مکمل — ڈیٹا صرف اس سیشن کے لیے محفوظ ہوگا",
+      emptyFileSelected: "منتخب کردہ فائل خالی ہے۔",
+      bgLoading: function (done, total) { return "باقی ڈیٹا پس منظر میں: حصہ " + done + "/" + total; },
+      bgWaiting: function (s) { return "انٹرنیٹ انتظار — " + s + " سیکنڈ میں دوبارہ کوشش"; },
+      bgRetrying: "دوبارہ کوشش جاری…",
+      bgDone: "مکمل ڈیٹا لوڈ ہو گیا",
+      bgFailed: "بقیہ ڈیٹا لوڈ نہیں ہو سکا",
+      bgRetryNow: "دوبارہ شروع کریں",
+      bgPartialInfo: function (done, total) { return "جزوی ڈیٹا (" + done + "/" + total + " حصے)"; },
+      shuffleTip: "مختلف کتب سے مزید نئے منتخب مسائل لوڈ کریں",
+      quickTitle: "فوری لوڈ — بنیادی ڈیٹا پہلے",
+      quickHint: "پہلے تقریباً 100 MB لوڈ ہوگا تاکہ ایپ فوراً کھل جائے؛ باقی ڈیٹا پس منظر میں لوڈ ہوتا رہے گا",
+      resumeHint: "پچھلا ڈیٹا محفوظ مل گیا — فوری کھولا جا رہا ہے…",
+      resumePartialHint: "کچھ حصے محفوظ ہیں — وہیں سے دوبارہ شروع ہو رہا ہے…",
+      readingCache: "محفوظ شدہ حصہ کھولا جا رہا ہے",
+      downloadingShort: "ڈاؤن لوڈ",
+      chunkFailed: "حصہ لوڈ نہیں ہو سکا۔ پہلے سے محفوظ حصے محفوظ ہیں — دوبارہ کوشش اسی جگہ سے شروع ہوگی۔",
+      stallFailed: "انٹرنیٹ بہت سست یا بند ہے۔ پہلے سے محفوظ حصے محفوظ ہیں — دوبارہ کوشش اسی جگہ سے شروع ہوگی۔",
+      emptySources: "منتخب .AM فائلیں خالی موصول ہوئیں۔",
+      quickRetryHint: "رکاوٹ آئی — دوبارہ کوشش جاری…",
+      cacheSaveFailed: "اسٹوریج مکمل — ڈیٹا صرف اس سیشن کے لیے محفوظ ہوگا",
+      emptyFileSelected: "منتخب کردہ فائل خالی ہے۔",
+      bgLoading: function (done, total) { return "باقی ڈیٹا پس منظر میں: حصہ " + done + "/" + total; },
+      bgWaiting: function (s) { return "انٹرنیٹ انتظار — " + s + " سیکنڈ میں دوبارہ کوشش"; },
+      bgRetrying: "دوبارہ کوشش جاری…",
+      bgDone: "مکمل ڈیٹا لوڈ ہو گیا",
+      bgFailed: "بقیہ ڈیٹا لوڈ نہیں ہو سکا",
+      bgRetryNow: "دوبارہ شروع کریں",
+      bgPartialInfo: function (done, total) { return "جزوی ڈیٹا (" + done + "/" + total + " حصے)"; },
       qaPacksSuffix: function (packs, loaded) { return " (" + packs + " پیک" + (loaded ? "، لوڈ شدہ: " + loaded : "") + ")"; },
       qaDbOff: "سوال و جواب ڈیٹا بند ہے",
       qPageLabel: "صفحہ سوال",
@@ -6503,7 +6609,47 @@ html[data-theme="dark"] {
       booksWord: "kitaabein",
       noteWord: "Note",
       shuffleTip: "Mukhtalif kitaabein se mazeed naye muntakhib masail load karein",
+      shuffleTip: "Mukhtalif kitaabein se mazeed naye muntakhib masail load karein",
+      quickTitle: "Fori load — bunyadi data pehle",
+      quickHint: "Pehle taqreeban 100 MB load hoga taake app fori khul jaye; baqi data background mein load hota rahega",
+      resumeHint: "Pichla data mehfooz mil gaya — fori khola ja raha hai…",
+      resumePartialHint: "Kuch hisse mehfooz hain — wahin se dobara shuru ho raha hai…",
+      readingCache: "mehfooz hissa khola ja raha hai",
+      downloadingShort: "download",
+      chunkFailed: "His load nahi ho saka. Pehle se mehfooz hisse mehfooz hain — dobara koshish usi jagah se shuru hogi.",
+      stallFailed: "Internet bohat sust ya band hai. Mehfooz hisse mehfooz hain — dobara koshish usi jagah se shuru hogi.",
+      emptySources: "Muntakhib .AM files khali mili hui hain.",
+      quickRetryHint: "Rukawat aayi — dobara koshish jari…",
+      cacheSaveFailed: "Storage mukammal — data sirf is session ke liye mehfooz hoga",
+      emptyFileSelected: "Muntakhib file khali hai.",
+      bgLoading: function (done, total) { return "Baqi data background mein: hissa " + done + "/" + total; },
+      bgWaiting: function (s) { return "Internet intezar — " + s + " second mein dobara koshish"; },
+      bgRetrying: "Dobara koshish jari…",
+      bgDone: "Mukammal data load ho gaya",
+      bgFailed: "Baqi data load nahi ho saka",
+      bgRetryNow: "Dobara shuru karein",
+      bgPartialInfo: function (done, total) { return "juzwi data (" + done + "/" + total + " hisse)"; },
       shuffleTip: "Load more random highlights from different books",
+      shuffleTip: "Load more random highlights from different books",
+      quickTitle: "Fast start — core data first",
+      quickHint: "About 100 MB loads first so the app opens quickly; the rest keeps loading in the background",
+      resumeHint: "Saved data found — opening instantly…",
+      resumePartialHint: "Some parts are saved — resuming from where it stopped…",
+      readingCache: "reading saved part",
+      downloadingShort: "downloading",
+      chunkFailed: "Part failed to load. Previously saved parts are safe — retrying resumes from the same spot.",
+      stallFailed: "Internet is very slow or disconnected. Saved parts are safe — retrying resumes from the same spot.",
+      emptySources: "Selected .AM files came back empty.",
+      quickRetryHint: "Hiccup — retrying…",
+      cacheSaveFailed: "Storage full — data will only be kept for this session",
+      emptyFileSelected: "The selected file is empty.",
+      bgLoading: function (done, total) { return "Background data: part " + done + "/" + total; },
+      bgWaiting: function (s) { return "Waiting for internet — retry in " + s + "s"; },
+      bgRetrying: "Retrying…",
+      bgDone: "Full data loaded",
+      bgFailed: "Remaining data could not load",
+      bgRetryNow: "Resume",
+      bgPartialInfo: function (done, total) { return "partial data (" + done + "/" + total + " parts)"; },
       qaPacksSuffix: function (packs, loaded) { return " (" + packs + " packs" + (loaded ? ", load shuda: " + loaded : "") + ")"; },
       qaDbOff: "Sawal o Jawab data band hai",
       qPageLabel: "Sawal safeh",
@@ -7708,6 +7854,26 @@ html[data-theme="dark"] {
       booksWord: "كتابًا",
       noteWord: "ملاحظة",
       shuffleTip: "حمّل مختارات جديدة من كتب مختلفة",
+      shuffleTip: "حمّل مختارات جديدة من كتب مختلفة",
+      quickTitle: "بدء سريع — البيانات الأساسية أولًا",
+      quickHint: "يُحمَّل نحو 100 ميغابايت أولًا لكي يفتح التطبيق سريعًا؛ ويستمر تحميل الباقي في الخلفية",
+      resumeHint: "وُجدت البيانات المحفوظة — يُفتح فورًا…",
+      resumePartialHint: "بعض الأجزاء محفوظة — تُستأنف من حيث توقفت…",
+      readingCache: "قراءة الجزء المحفوظ",
+      downloadingShort: "تنزيل",
+      chunkFailed: "تعذّر تحميل الجزء. الأجزاء المحفوظة سابقًا آمنة — إعادة المحاولة تستكمل من نفس المكان.",
+      stallFailed: "الإنترنت بطيء جدًا أو مقطوع. الأجزاء المحفوظة آمنة — إعادة المحاولة تستكمل من نفس المكان.",
+      emptySources: "ملفات .AM المحددة وصلت فارغة.",
+      quickRetryHint: "حدثت خللة — جارٍ إعادة المحاولة…",
+      cacheSaveFailed: "مساحة التخزين ممتلئة — سيُحفظ البيانات لهذه الجلسة فقط",
+      emptyFileSelected: "الملف المحدد فارغ.",
+      bgLoading: function (done, total) { return "بيانات الخلفية: الجزء " + done + "/" + total; },
+      bgWaiting: function (s) { return "بانتظار الإنترنت — إعادة المحاولة بعد " + s + " ثانية"; },
+      bgRetrying: "جارٍ إعادة المحاولة…",
+      bgDone: "تم تحميل البيانات كاملة",
+      bgFailed: "تعذّر تحميل بقية البيانات",
+      bgRetryNow: "استئناف",
+      bgPartialInfo: function (done, total) { return "بيانات جزئية (" + done + "/" + total + " أجزاء)"; },
       qaPacksSuffix: function (packs, loaded) { return " (" + packs + " حزمة" + (loaded ? "، المحمّلة: " + loaded : "") + ")"; },
       qaDbOff: "بيانات الأسئلة والأجوبة متوقفة",
       qPageLabel: "صفحة السؤال",
@@ -9821,7 +9987,7 @@ html[data-theme="dark"] {
       if (metaEl) metaEl.textContent = uiText("indexBuilding") + " " + pct + "%";
     }
     if (state.indexCursor >= lines.length) {
-      if (state.pendingAnchor !== null) {
+      if (state.pendingAnchor !== null && !state.deferAnchorFlush) {
         var pendingLine = state.pendingAnchor;
         state.pendingAnchor = null;
         var pendingRec = parseRecordLine(pendingLine, lines.length - 1, true);
@@ -14074,20 +14240,99 @@ html[data-theme="dark"] {
     }
   }
 
-  function fetchMainData() {
-    state.isLoading = true;
-    showError("");
-    showFirstLoadOverlay("ڈیٹابیس لوڈ ہو رہا ہے", "انتظار فرمائیں، یہ لوڈنگ صرف پہلی بار ہوگی");
-    updateLoadProgress(0, 0, 0);
+  var MAKTAB_DATA_VERSION = "5";
+  var MAKTAB_QUICK_BUDGET = 100 * 1024 * 1024;
+  var MAKTAB_MANIFEST_KEY = "maktab_am_manifest_v1";
+  var MAKTAB_CHUNK_PREFIX = "am:";
+  var MAKTAB_STALL_TIMEOUT = 45000;
 
-    var sources = getSelectedDataSources();
-    if (!sources || !sources.length) sources = ["data.AM"];
-    var valid = sources.filter(function (f) {
+  function chunkCacheKey(url) {
+    return MAKTAB_CHUNK_PREFIX + url;
+  }
+
+  function chunkFetchUrl(url) {
+    return url + (url.indexOf("?") === -1 ? "?v=" + MAKTAB_DATA_VERSION : "&v=" + MAKTAB_DATA_VERSION);
+  }
+
+  function readAmManifest() {
+    try {
+      var raw = localStorage.getItem(MAKTAB_MANIFEST_KEY);
+      if (!raw) return null;
+      var m = JSON.parse(raw);
+      if (!m || typeof m !== "object" || !m.chunks || typeof m.chunks !== "object") return null;
+      return m;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeAmManifest(manifest) {
+    try {
+      manifest.updated = new Date().toISOString();
+      localStorage.setItem(MAKTAB_MANIFEST_KEY, JSON.stringify(manifest));
+    } catch (e) {}
+  }
+
+  function freshAmManifest(selected) {
+    return { v: MAKTAB_DATA_VERSION, sources: (selected || []).slice(), chunks: Object.create(null) };
+  }
+
+  function amManifestMatches(manifest, selected) {
+    return !!manifest && manifest.v === MAKTAB_DATA_VERSION && JSON.stringify(manifest.sources || []) === JSON.stringify(selected);
+  }
+
+  function isChunkCached(manifest, url) {
+    return !!(manifest && manifest.chunks && manifest.chunks[url] && manifest.chunks[url].chars > 0);
+  }
+
+  function markChunkCached(url, text) {
+    var manifest = readAmManifest() || freshAmManifest(getSelectedDataSources());
+    if (manifest.v !== MAKTAB_DATA_VERSION) manifest.v = MAKTAB_DATA_VERSION;
+    if (!manifest.sources || !manifest.sources.length) manifest.sources = getSelectedDataSources();
+    manifest.chunks[url] = { chars: text.length };
+    writeAmManifest(manifest);
+  }
+
+  function persistChunk(url, text) {
+    return maktabDataStore.setItem(chunkCacheKey(url), text).then(function () {
+      markChunkCached(url, text);
+    }).catch(function () {
+      if (!state.amPersistWarned) {
+        state.amPersistWarned = true;
+        showToast(uiText("cacheSaveFailed"));
+      }
+    });
+  }
+
+  function readCachedChunk(url, expectedChars) {
+    return maktabDataStore.getItem(chunkCacheKey(url)).then(function (value) {
+      if (typeof value === "string" && value.trim().length > 0) {
+        if (typeof expectedChars === "number" && expectedChars > 0 && value.length !== expectedChars) return null;
+        return value;
+      }
+      return null;
+    }).catch(function () {
+      return null;
+    });
+  }
+
+  function wipeAmChunkCache() {
+    return maktabDataStore.keys().then(function (keys) {
+      var tasks = [];
+      for (var i = 0; i < keys.length; i++) {
+        if (String(keys[i]).indexOf(MAKTAB_CHUNK_PREFIX) === 0 || keys[i] === "QuranData") {
+          tasks.push(maktabDataStore.removeItem(keys[i]).catch(function () {}));
+        }
+      }
+      return Promise.all(tasks);
+    }).catch(function () {});
+  }
+
+  function buildChunkJobs(sources) {
+    var valid = (sources || []).filter(function (f) {
       return DATA_SOURCES.some(function (s) { return s.file === f; });
     });
-    if (!valid.length) valid = ["data.AM"];
-
-    // Expand sources that are stored as multiple downloadable chunks.
+    if (!valid.length) valid = ["dataRef.AM"];
     var jobs = [];
     valid.forEach(function (file) {
       var srcObj = DATA_SOURCES.filter(function (s) { return s.file === file; })[0] || {};
@@ -14095,81 +14340,421 @@ html[data-theme="dark"] {
         srcObj.chunks.forEach(function (chunk, i) {
           var chunkUrl = (typeof chunk === "string") ? chunk : (chunk && chunk.url);
           var chunkSize = (typeof chunk === "string") ? 0 : (chunk && chunk.size ? chunk.size : 0);
-          jobs.push({ file: file, url: chunkUrl, part: i + 1, totalParts: srcObj.chunks.length, total: chunkSize });
+          jobs.push({ file: file, url: chunkUrl, part: i + 1, totalParts: srcObj.chunks.length, bytes: chunkSize });
         });
       } else {
-        jobs.push({ file: file, url: srcObj.url || file, part: 1, totalParts: 1, total: 0 });
+        jobs.push({ file: file, url: srcObj.url || file, part: 1, totalParts: 1, bytes: 0 });
       }
     });
-    if (!jobs.length) jobs = [{ file: "data.AM", url: "data.AM", part: 1, totalParts: 1 }];
+    if (!jobs.length) jobs = [{ file: "dataRef.AM", url: "dataRef.AM.part1", part: 1, totalParts: 1, bytes: 0 }];
+    return jobs;
+  }
 
+  function quickJobsFrom(jobs) {
+    var quick = [];
+    var total = 0;
+    for (var i = 0; i < jobs.length; i++) {
+      var size = jobs[i].bytes || 0;
+      if (quick.length > 0 && (size === 0 || total + size > MAKTAB_QUICK_BUDGET)) break;
+      quick.push(jobs[i]);
+      total += size;
+      if (total >= MAKTAB_QUICK_BUDGET) break;
+    }
+    return quick;
+  }
+
+  function assembleChunkTexts(texts) {
     var combined = "";
-    var idx = 0;
-    var completedBytes = 0;
-    var completedTotal = 0;
-    var lastLoaded = 0;
-    var lastTotal = 0;
-    function loadNext() {
-      if (idx >= jobs.length) {
-        state.isLoading = false;
-        if (!combined.trim()) {
-          renderLoadFailure("منتخب .AM فائلیں خالی موصول ہوئیں۔");
-          return;
-        }
-        updateLoadProgress(100, completedBytes, completedTotal > 0 ? completedTotal : completedBytes);
-        var loadSubtitleEl = document.getElementById("loadSubtitle");
-        if (loadSubtitleEl) loadSubtitleEl.textContent = uiText("dbPreparing");
-        setTimeout(function () {
-          onCorpusReady(combined, true);
-        }, 30);
-        return;
-      }
-      var job = jobs[idx];
-      var file = job.file;
-      var fileUrl = job.url;
-      lastLoaded = 0;
-      lastTotal = 0;
-      var jobTotalHint = job.total || 0;
-      var basePct = Math.round((idx / jobs.length) * 100);
-      updateLoadProgress(basePct, completedBytes, (completedTotal > 0 || jobTotalHint > 0) ? (completedTotal + jobTotalHint) : 0);
-      var loadTitleEl = document.getElementById("loadTitle");
-      if (loadTitleEl) loadTitleEl.textContent = file + (job.totalParts > 1 ? (" (part " + job.part + "/" + job.totalParts + ")") : "") + " لوڈ ہو رہا ہے (" + (idx + 1) + "/" + jobs.length + ")";
+    for (var i = 0; i < texts.length; i++) {
+      var data = texts[i];
+      if (typeof data !== "string" || !data.trim()) continue;
+      if (combined && combined.charAt(combined.length - 1) !== "\n") combined += "\n";
+      combined += data;
+    }
+    return combined;
+  }
+
+  function fetchAmChunk(job, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var fileUrl = chunkFetchUrl(job.url);
+      var lastActivity = Date.now();
+      var stalled = false;
       var xhr = new window.XMLHttpRequest();
       xhr.open("GET", fileUrl, true);
       if (xhr.overrideMimeType) xhr.overrideMimeType("text/plain; charset=utf-8");
+      var stallTimer = setInterval(function () {
+        if (Date.now() - lastActivity > MAKTAB_STALL_TIMEOUT) {
+          stalled = true;
+          clearInterval(stallTimer);
+          try { xhr.abort(); } catch (e) {}
+        }
+      }, 5000);
+      function finish() { clearInterval(stallTimer); }
       xhr.addEventListener("progress", function (evt) {
-        lastLoaded = evt.loaded || 0;
-        lastTotal = (evt.lengthComputable && evt.total > 0) ? evt.total : (job.total || 0);
-        var filePct = lastTotal > 0 ? (lastLoaded / lastTotal) : 0;
-        var overall = Math.round(((idx + filePct) / jobs.length) * 100);
-        updateLoadProgress(Math.min(99, overall), completedBytes + lastLoaded, completedTotal + (lastTotal > 0 ? lastTotal : 0));
+        lastActivity = Date.now();
+        var loaded = evt.loaded || 0;
+        var total = (evt.lengthComputable && evt.total > 0) ? evt.total : (job.bytes || 0);
+        if (typeof onProgress === "function") onProgress(loaded, total);
       }, false);
       xhr.addEventListener("load", function () {
+        finish();
         if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.responseText)) {
           var data = xhr.responseText;
           if (typeof data === "string") data = data.replace(/^\uFEFF/, "");
           if (typeof data === "string" && data.trim()) {
-            if (combined && combined.charAt(combined.length - 1) !== "\n") combined += "\n";
-            combined += data;
+            resolve(data);
+            return;
           }
-          var doneBytes = (lastTotal > 0 ? lastTotal : lastLoaded);
-          completedBytes += doneBytes;
-          if (lastTotal > 0) completedTotal += lastTotal;
-          else if (job.total > 0) completedTotal += job.total;
-          idx++;
-          loadNext();
-        } else {
-          state.isLoading = false;
-          renderLoadFailure(file + " لوڈ نہیں ہو سکی (HTTP " + xhr.status + ")۔");
         }
+        reject(new Error("http " + xhr.status));
       }, false);
-      xhr.addEventListener("error", function () {
-        state.isLoading = false;
-        renderLoadFailure(file + " لوڈ نہیں ہو سکی۔ اگر آپ براہِ راست file:// سے چلا رہے ہیں تو نیچے سے .AM فائل منتخب کریں۔");
-      }, false);
+      xhr.addEventListener("error", function () { finish(); reject(new Error("network")); }, false);
+      xhr.addEventListener("abort", function () { finish(); reject(new Error(stalled ? "stall" : "aborted")); }, false);
       xhr.send();
+    });
+  }
+
+  function fetchAndPersistChunk(job, onProgress) {
+    return fetchAmChunk(job, onProgress).then(function (text) {
+      return persistChunk(job.url, text).then(function () { return text; }, function () { return text; });
+    });
+  }
+
+  function obtainChunkText(job, onProgress) {
+    var manifest = readAmManifest();
+    if (isChunkCached(manifest, job.url)) {
+      return readCachedChunk(job.url, manifest.chunks[job.url].chars).then(function (text) {
+        if (text) return text;
+        return fetchAndPersistChunk(job, onProgress);
+      });
     }
-    loadNext();
+    return fetchAndPersistChunk(job, onProgress);
+  }
+
+  function appendChunkText(text) {
+    if (!text || !text.trim()) return;
+    var addLines = text.split(/\r?\n/);
+    state.rawLines = state.rawLines.concat(addLines);
+    window.Words = state.rawLines;
+    state.indexDone = false;
+    if (state.indexTimer) {
+      clearTimeout(state.indexTimer);
+      state.indexTimer = null;
+    }
+    processIndexChunk(35000);
+  }
+
+  function flushPendingAnchorIfAny() {
+    if (state.pendingAnchor === null) return;
+    var pendingLine = state.pendingAnchor;
+    state.pendingAnchor = null;
+    var pendingRec = parseRecordLine(pendingLine, Math.max(0, state.rawLines.length - 1), true);
+    if (pendingRec) state.corpus.push(pendingRec);
+    finalizeCorpusIndex();
+  }
+
+  function whenCorpusIndexed(cb) {
+    if (state.indexDone) {
+      cb();
+      return;
+    }
+    var waitTimer = setInterval(function () {
+      if (state.indexDone) {
+        clearInterval(waitTimer);
+        cb();
+      }
+    }, 120);
+  }
+
+  function updateBgLoadPill(mode, info) {
+    var pill = document.getElementById("bgLoadPill");
+    if (!pill) return;
+    var bg = state.bgLoad;
+    if (mode === "hidden" || !bg || !bg.jobs || !bg.jobs.length) {
+      pill.style.display = "none";
+      pill.innerHTML = "";
+      pill.className = "bg-load-pill";
+      return;
+    }
+    var totalParts = bg.jobs.length;
+    var doneParts = Math.min(bg.idx, totalParts);
+    if (mode === "done" || doneParts >= totalParts) {
+      pill.className = "bg-load-pill done";
+      pill.style.display = "inline-flex";
+      pill.innerHTML = "<span>✓ " + escapeHtml(uiText("bgDone")) + "</span>";
+      setTimeout(function () {
+        var p2 = document.getElementById("bgLoadPill");
+        if (p2 && p2.classList.contains("done")) {
+          p2.style.display = "none";
+          p2.innerHTML = "";
+          p2.className = "bg-load-pill";
+        }
+      }, 4000);
+      return;
+    }
+    if (mode === "failed") {
+      pill.className = "bg-load-pill failed";
+      pill.style.display = "inline-flex";
+      pill.innerHTML = "<span>" + escapeHtml(uiText("bgFailed")) + "</span>";
+      var retryNow = document.createElement("button");
+      retryNow.type = "button";
+      retryNow.textContent = uiText("bgRetryNow");
+      retryNow.addEventListener("click", resumeBackgroundDataFill);
+      pill.appendChild(retryNow);
+      return;
+    }
+    if (mode === "waiting" || mode === "retrying") {
+      pill.className = "bg-load-pill failed";
+      pill.style.display = "inline-flex";
+      var waitText = mode === "waiting" ? uiTextFn("bgWaiting")(info && info.seconds ? info.seconds : 0) : uiText("bgRetrying");
+      pill.innerHTML = "<span>" + escapeHtml(waitText) + "</span>";
+      return;
+    }
+    pill.className = "bg-load-pill";
+    pill.style.display = "inline-flex";
+    var bytePct = bg.bytesTotal > 0 ? Math.round((bg.bytesDone / bg.bytesTotal) * 100) : 0;
+    var label = uiTextFn("bgLoading")(doneParts, totalParts) + " • " + bytePct + "%";
+    pill.innerHTML = "<span>" + escapeHtml(label) + "</span><span class=\"bgp-bar\"><span class=\"bgp-fill\" style=\"width:" + bytePct + "%\"></span></span>";
+  }
+
+  function startBackgroundDataFill(jobs, quick) {
+    var quickUrls = Object.create(null);
+    quick.forEach(function (j) { quickUrls[j.url] = true; });
+    var remaining = jobs.filter(function (j) { return !quickUrls[j.url]; });
+    if (!remaining.length) {
+      state.deferAnchorFlush = false;
+      state.bgLoad = { running: false, cancel: false, jobs: [], idx: 0, bytesDone: 0, bytesTotal: 0 };
+      updateBgLoadPill("hidden");
+      return;
+    }
+    var bg = {
+      running: true, cancel: false, jobs: remaining, idx: 0,
+      bytesDone: 0, bytesTotal: 0, doneBase: 0, failStreak: 0, autoRetries: 0,
+      waitTimer: null, tickTimer: null, epoch: state.loadEpoch
+    };
+    remaining.forEach(function (j) { bg.bytesTotal += j.bytes || 0; });
+    state.bgLoad = bg;
+    updateBgLoadPill("loading", {});
+    bgNext();
+  }
+
+  function bgNext() {
+    var bg = state.bgLoad;
+    if (!bg || !bg.running || bg.cancel || bg.epoch !== state.loadEpoch) {
+      if (bg) bg.running = false;
+      return;
+    }
+    if (bg.idx >= bg.jobs.length) {
+      bg.running = false;
+      state.deferAnchorFlush = false;
+      flushPendingAnchorIfAny();
+      updateBgLoadPill("done");
+      return;
+    }
+    var job = bg.jobs[bg.idx];
+    updateBgLoadPill("loading", {});
+    var doneBaseAtStart = bg.doneBase;
+    obtainChunkText(job, function (loaded, total) {
+      bg.bytesDone = doneBaseAtStart + Math.min(loaded, total || loaded);
+      updateBgLoadPill("loading", {});
+    }).then(function (text) {
+      if (!bg || bg.cancel || bg.epoch !== state.loadEpoch) return;
+      if (!text || !text.trim()) throw new Error("empty");
+      bg.doneBase += job.bytes || 0;
+      bg.bytesDone = bg.doneBase;
+      bg.idx++;
+      bg.failStreak = 0;
+      appendChunkText(text);
+      updateBgLoadPill("loading", {});
+      setTimeout(bgNext, 80);
+    }).catch(function (err) {
+      if (!bg || bg.cancel || bg.epoch !== state.loadEpoch) return;
+      handleBgFailure(err, job);
+    });
+  }
+
+  function handleBgFailure(err, job) {
+    var bg = state.bgLoad;
+    if (!bg || !bg.running || bg.cancel) return;
+    bg.failStreak = (bg.failStreak || 0) + 1;
+    var offline = navigator.onLine === false;
+    if (offline || (err && err.message === "network") || (err && err.message === "stall")) {
+      if (bg.autoRetries < 3) {
+        bg.autoRetries++;
+        var delay = offline ? 15000 : 20000;
+        scheduleBgRetry(delay);
+        return;
+      }
+    } else if (bg.failStreak <= 2) {
+      scheduleBgRetry(3000);
+      return;
+    } else if (bg.autoRetries < 2) {
+      bg.autoRetries++;
+      scheduleBgRetry(20000);
+      return;
+    }
+    bg.running = false;
+    state.deferAnchorFlush = false;
+    updateBgLoadPill("failed");
+  }
+
+  function scheduleBgRetry(delay) {
+    var bg = state.bgLoad;
+    if (!bg) return;
+    updateBgLoadPill("waiting", { seconds: Math.round(delay / 1000) });
+    var started = Date.now();
+    clearInterval(bg.tickTimer);
+    bg.tickTimer = setInterval(function () {
+      var left = Math.max(0, Math.round((delay - (Date.now() - started)) / 1000));
+      updateBgLoadPill("waiting", { seconds: left });
+    }, 1000);
+    if (bg.waitTimer) clearTimeout(bg.waitTimer);
+    bg.waitTimer = setTimeout(function () {
+      clearInterval(bg.tickTimer);
+      if (bg && bg.running && !bg.cancel) bgNext();
+    }, delay);
+  }
+
+  function resumeBackgroundDataFill() {
+    var bg = state.bgLoad;
+    if (!bg || !bg.jobs || !bg.jobs.length) return;
+    if (bg.idx >= bg.jobs.length) {
+      updateBgLoadPill("hidden");
+      return;
+    }
+    if (bg.waitTimer) clearTimeout(bg.waitTimer);
+    if (bg.tickTimer) clearInterval(bg.tickTimer);
+    bg.running = true;
+    bg.cancel = false;
+    bg.autoRetries = 0;
+    bg.failStreak = 0;
+    bg.epoch = state.loadEpoch;
+    updateBgLoadPill("loading", {});
+    bgNext();
+  }
+
+  function cancelBackgroundDataFill() {
+    var bg = state.bgLoad;
+    if (bg) {
+      bg.cancel = true;
+      bg.running = false;
+      if (bg.waitTimer) clearTimeout(bg.waitTimer);
+      if (bg.tickTimer) clearInterval(bg.tickTimer);
+    }
+    state.deferAnchorFlush = false;
+  }
+
+  window.addEventListener("online", function () {
+    var bg = state.bgLoad;
+    if (bg && bg.jobs && bg.jobs.length && bg.idx < bg.jobs.length && !bg.running) {
+      resumeBackgroundDataFill();
+      return;
+    }
+    var overlay = document.getElementById("firstLoadOverlay");
+    if (overlay && overlay.classList.contains("open") && !state.isLoading) {
+      fetchMainData();
+    }
+  });
+
+  function fetchMainData() {
+    state.loadEpoch = (state.loadEpoch || 0) + 1;
+    cancelBackgroundDataFill();
+    var selected = getSelectedDataSources();
+    if (!selected || !selected.length) selected = ["dataRef.AM"];
+    var manifest = readAmManifest();
+    if (!manifest || manifest.v !== MAKTAB_DATA_VERSION) {
+      manifest = freshAmManifest(selected);
+    } else {
+      manifest.sources = selected.slice();
+    }
+    writeAmManifest(manifest);
+    var jobs = buildChunkJobs(selected);
+    var quick = quickJobsFrom(jobs);
+    state.deferAnchorFlush = quick.length < jobs.length;
+    var cachedCount = 0;
+    quick.forEach(function (j) { if (isChunkCached(manifest, j.url)) cachedCount++; });
+    var allQuickCached = cachedCount === quick.length;
+    state.isLoading = true;
+    showError("");
+    showFirstLoadOverlay(
+      uiText("quickTitle"),
+      allQuickCached ? uiText("resumeHint") : (cachedCount > 0 ? uiText("resumePartialHint") : uiText("quickHint"))
+    );
+    updateLoadProgress(0, 0, 0);
+
+    var epoch = state.loadEpoch;
+    var texts = [];
+    var idx = 0;
+    var doneBytes = 0;
+    var totalBytes = 0;
+    quick.forEach(function (j) { totalBytes += j.bytes || 0; });
+    var jobRetries = Object.create(null);
+
+    function loadJob(job) {
+      var cachedBefore = isChunkCached(readAmManifest(), job.url);
+      var loadTitleEl = document.getElementById("loadTitle");
+      if (loadTitleEl) {
+        loadTitleEl.textContent = job.file + (job.totalParts > 1 ? (" (" + job.part + "/" + job.totalParts + ")") : "") +
+          " — " + (cachedBefore ? uiText("readingCache") : uiText("downloadingShort")) +
+          " (" + (idx + 1) + "/" + quick.length + ")";
+      }
+      return obtainChunkText(job, function (loaded, total) {
+        var filePct = total > 0 ? (loaded / total) : 0;
+        updateLoadProgress(Math.min(99, Math.round(((idx + filePct) / quick.length) * 100)), doneBytes + loaded, totalBytes > 0 ? totalBytes : doneBytes + loaded);
+      }).then(function (text) {
+        if (!text || !text.trim()) throw new Error("empty");
+        texts.push(text);
+        doneBytes += job.bytes || 0;
+        updateLoadProgress(Math.round(((idx + 1) / quick.length) * 100), doneBytes, totalBytes || doneBytes);
+      });
+    }
+
+    function next() {
+      if (epoch !== state.loadEpoch) return;
+      if (idx >= quick.length) {
+        var combined = assembleChunkTexts(texts);
+        if (!combined.trim()) {
+          renderLoadFailure(uiText("emptySources"));
+          return;
+        }
+        updateLoadProgress(100, doneBytes, totalBytes || doneBytes);
+        var sub = document.getElementById("loadSubtitle");
+        if (sub) sub.textContent = uiText("dbPreparing");
+        state.isLoading = false;
+        setTimeout(function () {
+          if (epoch !== state.loadEpoch) return;
+          onCorpusReady(combined, false);
+          whenCorpusIndexed(function () {
+            if (epoch !== state.loadEpoch) return;
+            startBackgroundDataFill(jobs, quick);
+          });
+        }, 30);
+        return;
+      }
+      var job = quick[idx];
+      loadJob(job).then(function () {
+        idx++;
+        next();
+      }).catch(function (err) {
+        if (epoch !== state.loadEpoch) return;
+        jobRetries[job.url] = (jobRetries[job.url] || 0) + 1;
+        var canAutoRetry = jobRetries[job.url] <= 2 && navigator.onLine !== false && !(err && err.message === "empty");
+        if (canAutoRetry) {
+          var sub2 = document.getElementById("loadSubtitle");
+          if (sub2) sub2.textContent = uiText("quickRetryHint");
+          setTimeout(function () {
+            if (epoch !== state.loadEpoch) return;
+            next();
+          }, 2500);
+          return;
+        }
+        state.isLoading = false;
+        var msg = job.file + (job.totalParts > 1 ? " (part " + job.part + "/" + job.totalParts + ")" : "") + " — " +
+          (err && err.message === "stall" ? uiText("stallFailed") : uiText("chunkFailed"));
+        renderLoadFailure(msg);
+      });
+    }
+    next();
   }
 
   function renderLoadFailure(message) {
@@ -14208,25 +14793,26 @@ html[data-theme="dark"] {
     reader.onload = function (ev) {
       var text = ev.target.result;
       if (typeof text === "string" && text.trim().length > 0) {
-        onCorpusReady(text, true);
+        onCorpusReady(text, "local");
         showToast(uiText("dbLoaded"));
       } else {
-        showError("منتخب کردہ فائل خالی ہے۔");
+        showError(uiText("emptyFileSelected"));
       }
     };
     reader.readAsText(file, "utf-8");
   }
 
-  function onCorpusReady(rawData, saveToCache) {
+  function onCorpusReady(rawData, cacheMode) {
     state.isLoading = false;
     hideFirstLoadOverlay();
     var txtInput = document.getElementById("txt");
-    txtInput.placeholder = "فتاویٰ و فقہ میں تلاش کریں (مثال: نماز، زکوۃ، فر۔ض، zakat on gold)...";
-    if (saveToCache) {
-      maktabDataStore.setItem("QuranData", rawData).then(function () {
-        localStorage.setItem("maktab_db", "4");
-        localStorage.setItem("maktab_loaded_sources", JSON.stringify(getSelectedDataSources()));
-      }).catch(function () {});
+    txtInput.placeholder = uiText("placeholder");
+    try {
+      localStorage.setItem("maktab_db", MAKTAB_DATA_VERSION);
+      localStorage.setItem("maktab_loaded_sources", JSON.stringify(getSelectedDataSources()));
+    } catch (e) {}
+    if (cacheMode === "local") {
+      maktabDataStore.setItem("QuranData", rawData).catch(function () {});
     }
 
     var params = new URLSearchParams(window.location.search);
@@ -14256,20 +14842,33 @@ html[data-theme="dark"] {
   }
 
   function initData() {
-    var dbState = localStorage.getItem("maktab_db");
     var selected = getSelectedDataSources();
-    var loadedSources = localStorage.getItem("maktab_loaded_sources");
-    var cacheValid = dbState === "4" && loadedSources === JSON.stringify(selected);
-    if (!cacheValid) {
+    var dbState = localStorage.getItem("maktab_db");
+    var manifest = readAmManifest();
+    var manifestValid = amManifestMatches(manifest, selected);
+    if (dbState !== MAKTAB_DATA_VERSION) {
+      cancelBackgroundDataFill();
+      wipeAmChunkCache();
+      localStorage.setItem("maktab_db", MAKTAB_DATA_VERSION);
+      manifest = freshAmManifest(selected);
+      writeAmManifest(manifest);
       fetchMainData();
       return;
     }
-          maktabDataStore.getItem("QuranData").then(function (value) {
-      if (typeof value === "string" && value.trim().length > 0) {
-        onCorpusReady(value, false);
+    if (!manifestValid) {
+      if (!manifest || manifest.v !== MAKTAB_DATA_VERSION) {
+        manifest = freshAmManifest(selected);
       } else {
-        fetchMainData();
+        manifest.sources = selected.slice();
       }
+      writeAmManifest(manifest);
+    }
+    maktabDataStore.getItem("QuranData").then(function (legacy) {
+      if (typeof legacy === "string" && legacy.trim().length > 100) {
+        onCorpusReady(legacy, false);
+        return;
+      }
+      fetchMainData();
     }).catch(function () {
       fetchMainData();
     });
@@ -16357,9 +16956,15 @@ html[data-theme="dark"] {
     for (var i = 0; i < state.corpus.length; i++) {
       if (state.corpus[i].kind === "qa") qaCnt++;
     }
+    var partialInfo = "";
+    var bg = state.bgLoad;
+    if (bg && bg.jobs && bg.jobs.length) {
+      var doneParts = Math.min(bg.idx, bg.jobs.length);
+      if (doneParts < bg.jobs.length) partialInfo = " • " + uiTextFn("bgPartialInfo")(doneParts, bg.jobs.length);
+    }
     var baseText = "مسائل: " + state.corpus.length.toLocaleString() +
       (qaCnt > 0 ? " (سوال و جواب: " + qaCnt.toLocaleString() + ")" : "") +
-      " • کتب: " + state.books.length.toLocaleString() + " • مترادفات: " + state.synonymGroups.length;
+      " • کتب: " + state.books.length.toLocaleString() + " • مترادفات: " + state.synonymGroups.length + partialInfo;
     box.textContent = baseText;
     updateQaDbInfoBox();
     if (navigator.storage && navigator.storage.estimate) {
@@ -17265,7 +17870,9 @@ html[data-theme="dark"] {
       if (confirm("کیا آپ ڈیٹابیس دوبارہ لوڈ کرنا چاہتے ہیں؟")) {
         localStorage.removeItem("maktab_db");
         localStorage.removeItem("maktab_loaded_sources");
+        localStorage.removeItem(MAKTAB_MANIFEST_KEY);
         maktabDataStore.removeItem("QuranData").catch(function () {});
+        wipeAmChunkCache();
         closeModal("settingsModal");
         fetchMainData();
       }
@@ -17320,7 +17927,7 @@ html[data-theme="dark"] {
         updateQaLoadPill("", "");
         var deepBtnDisable = document.getElementById("deepQaSearchBtn");
         if (deepBtnDisable) deepBtnDisable.style.display = "none";
-        buildCorpusIndex(state.rawDataText || state.rawLines.join("\n"), true);
+        buildCorpusIndex(state.rawLines.length ? state.rawLines.join("\n") : (state.rawDataText || ""), true);
         if (document.getElementById("txt").value.trim() || state.activeBookIdx >= 0) {
           requestSearchWhenIndexed();
         } else {
