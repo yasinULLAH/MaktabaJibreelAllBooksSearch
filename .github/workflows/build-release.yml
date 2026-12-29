@@ -1,9 +1,6 @@
 name: Build & Release APK and Portable EXE
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       version_override:
@@ -15,7 +12,6 @@ on:
         required: false
         default: false
         type: boolean
-
 permissions:
   contents: write
 
