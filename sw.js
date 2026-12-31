@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maktabatullah-v1.0.1';
+const CACHE_NAME = 'maktabatullah-v1.0.2';
 const REQUIRED_CORE_ASSETS = [
   './',
   './index.html',
@@ -95,22 +95,26 @@ self.addEventListener('fetch', function (event) {
 
   if (isAppShell) {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
-        .then(function (response) {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(function (cache) {
-              cache.put(event.request, copy);
-            });
+      caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
+        const refresh = fetch(event.request, { cache: 'no-cache' })
+          .then(function (response) {
+            if (response && response.status === 200) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then(function (cache) {
+                cache.put(event.request, copy);
+              });
+            }
             return response;
-          }
-          return caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
-            return cached || response;
+          })
+          .catch(function () {
+            return null;
           });
-        })
-        .catch(function () {
+        if (cached) return cached;
+        return refresh.then(function (response) {
+          if (response) return response;
           return caches.match(event.request, { ignoreSearch: true });
-        })
+        });
+      })
     );
     return;
   }
