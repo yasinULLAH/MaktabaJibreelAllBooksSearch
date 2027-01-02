@@ -8,9 +8,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -62,6 +67,9 @@ public class MainActivity extends Activity {
     private TextView errorDetailView;
     private Button retryButton;
     private String lastErrorDetails = "";
+    private int coldStartRetries = 0;
+    private boolean mainFrameFailed = false;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingPermissionRequest;
     private boolean initialized = false;
@@ -110,6 +118,7 @@ public class MainActivity extends Activity {
 
         configureWebView();
         initialized = true;
+        applyCacheModeForNetwork();
         webView.loadUrl(getFlavorStartUrl());
     }
 
@@ -247,8 +256,17 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (errorOverlay != null && errorOverlay.getVisibility() == View.VISIBLE && url != null && !url.startsWith("about:")) {
-                    errorOverlay.setVisibility(View.GONE);
+                if (!mainFrameFailed && url != null && !url.startsWith("about:") && !url.startsWith("data:")) {
+                    coldStartRetries = 0;
+                    if (errorOverlay != null && errorOverlay.getVisibility() == View.VISIBLE) {
+                        errorOverlay.setVisibility(View.GONE);
+                    }
+                    if (!BuildConfig.IS_BUNDLED && isNetworkAvailable()) {
+                        try {
+                            view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                        } catch (Throwable ignored) {
+                        }
+                    }
                 }
             }
 
@@ -256,8 +274,27 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 super.onReceivedError(view, request, error);
                 if (request != null && request.isForMainFrame()) {
-                    String desc = (error != null && error.getDescription() != null) ? error.getDescription().toString() : "Unknown error";
                     int code = error != null ? error.getErrorCode() : -1;
+                    if (!BuildConfig.IS_BUNDLED && coldStartRetries < 2 && isRecoverableNetworkError(code)) {
+                        coldStartRetries++;
+                        try {
+                            view.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+                        } catch (Throwable ignored) {
+                        }
+                        long delay = coldStartRetries == 1 ? 350L : 900L;
+                        uiHandler.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (webView != null) {
+                                    mainFrameFailed = false;
+                                    webView.loadUrl(getFlavorStartUrl());
+                                }
+                            }
+                        }, delay);
+                        return;
+                    }
+                    mainFrameFailed = true;
+                    String desc = (error != null && error.getDescription() != null) ? error.getDescription().toString() : "Unknown error";
                     String failingUrl = request.getUrl() != null ? request.getUrl().toString() : getFlavorStartUrl();
                     showLoadError(failingUrl, "Error " + code + ": " + desc);
                 }
@@ -382,6 +419,9 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 errorOverlay.setVisibility(View.GONE);
                 if (webView != null) {
+                    coldStartRetries = 0;
+                    mainFrameFailed = false;
+                    applyCacheModeForNetwork();
                     webView.loadUrl(getFlavorStartUrl());
                 }
             }
@@ -565,9 +605,40 @@ public class MainActivity extends Activity {
                 TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
     }
 
+    private boolean isNetworkAvailable() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network network = cm.getActiveNetwork();
+            if (network == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    private void applyCacheModeForNetwork() {
+        try {
+            if (webView == null || BuildConfig.IS_BUNDLED) return;
+            webView.getSettings().setCacheMode(isNetworkAvailable()
+                    ? WebSettings.LOAD_DEFAULT
+                    : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean isRecoverableNetworkError(int code) {
+        return code == WebViewClient.ERROR_HOST_LOOKUP
+                || code == WebViewClient.ERROR_CONNECT
+                || code == WebViewClient.ERROR_IO
+                || code == WebViewClient.ERROR_TIMEOUT;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        applyCacheModeForNetwork();
         if (initialized && rootLayout != null) {
             rootLayout.post(new Runnable() {
                 @Override
@@ -649,6 +720,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        uiHandler.removeCallbacksAndMessages(null);
         if (webView != null) {
             try {
                 webView.destroy();

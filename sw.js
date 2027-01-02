@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maktabatullah-v1.0.2';
+const CACHE_NAME = 'maktabatullah-v1.0.3';
 const REQUIRED_CORE_ASSETS = [
   './',
   './index.html',
@@ -37,8 +37,9 @@ self.addEventListener('install', function (event) {
         );
       });
     })
-  );
-  self.skipWaiting();
+  ).then(function () {
+    return self.skipWaiting();
+  });
 });
 
 self.addEventListener('activate', function (event) {
@@ -109,7 +110,10 @@ self.addEventListener('fetch', function (event) {
           .catch(function () {
             return null;
           });
-        if (cached) return cached;
+        if (cached) {
+          event.waitUntil(refresh);
+          return cached;
+        }
         return refresh.then(function (response) {
           if (response) return response;
           return caches.match(event.request, { ignoreSearch: true });
